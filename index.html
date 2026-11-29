@@ -1031,6 +1031,12 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             <div class="absolute inset-0 bg-black/15 pointer-events-none"></div>
         </div>
 
+        <div id="customBgLayer" class="fixed inset-0 z-[1] hidden pointer-events-none">
+            <img id="customBgImage" class="w-full h-full object-cover hidden" alt="">
+            <video id="customBgVideo" class="w-full h-full object-cover hidden" autoplay loop muted playsinline></video>
+            <div class="absolute inset-0 bg-black/15"></div>
+        </div>
+
         <div id="lightningOverlay" class="fixed inset-0 pointer-events-none z-[3] opacity-0 transition-opacity duration-75 mix-blend-screen bg-indigo-100/70"></div>
         <canvas id="lightningCanvas" class="fixed inset-0 pointer-events-none z-[3]"></canvas>
 
@@ -1720,6 +1726,28 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                     <button class="card-select-badge bg-violet-500 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-full shadow-lg transition hover:scale-105">套用主題</button>
                 </div>
             </div>
+
+            <!-- 自定背景（上傳圖片或影片） -->
+            <div data-ios-theme="custom_bg" class="ios-adjacent-card ios-theme-card shrink-0 snap-center bg-black/80 p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between ios-card-shadow cursor-pointer border-2 border-dashed border-white/25">
+                <canvas class="card-bg-canvas"></canvas>
+                <div id="customBgThumbWrap" class="absolute inset-0 hidden"><img id="customBgCardThumb" class="w-full h-full object-cover opacity-70" alt=""></div>
+                <div class="flex justify-between items-center text-white/90 text-xs sm:text-sm font-semibold z-10">
+                    <span class="flex items-center"><i class="fa-solid fa-image mr-2 text-emerald-300"></i>自定背景</span>
+                    <span class="active-badge hidden text-[10px] sm:text-xs bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">使用中</span>
+                </div>
+                <div class="z-10 flex flex-col items-center justify-center my-auto space-y-2 text-center">
+                    <i class="fa-solid fa-cloud-arrow-up text-3xl sm:text-4xl text-white/50"></i>
+                    <div class="card-date-display font-mono text-[10px] sm:text-xs text-white/50 uppercase tracking-wider">圖片 / 影片</div>
+                </div>
+                <div class="z-10 flex flex-col items-center space-y-2 mt-auto">
+                    <div class="text-[11px] sm:text-xs text-white/60 text-center font-serif italic">上傳專屬於你的背景</div>
+                    <div class="flex items-center space-x-2">
+                        <button id="customBgChangeBtn" class="bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm px-4 py-2 rounded-full shadow-lg transition hover:scale-105">更換檔案</button>
+                        <button class="card-select-badge bg-emerald-500 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-full shadow-lg transition hover:scale-105">套用主題</button>
+                    </div>
+                </div>
+            </div>
+            <input id="customBgFileInput" type="file" accept="image/*,video/*" class="hidden">
         </div>
 
         <div id="iosBottomFooter" class="flex items-center justify-center transition-transform duration-500 transform translate-y-8 opacity-0 z-50">
@@ -1784,18 +1812,30 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
         <div class="flex justify-between items-center border-b border-white/10 pb-4">
             <div class="flex items-center space-x-3">
                 <div class="w-9 h-9 rounded-2xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-base border border-indigo-500/30 shadow-lg shadow-indigo-500/10"><i class="fa-solid fa-sparkles"></i></div>
-                <div><h3 class="font-bold text-white text-base">AURA Studio v1.3.1.3 正式版</h3><p class="text-[10px] text-indigo-300/80 font-mono uppercase tracking-wider">v1.3.1.3 Official Release Notes</p></div>
+                <div><h3 class="font-bold text-white text-base">AURA Studio v1.3.2 正式版</h3><p class="text-[10px] text-indigo-300/80 font-mono uppercase tracking-wider">v1.3.2 Official Release Notes</p></div>
             </div>
             <button id="closeWhatsNewModalBtn" class="lg-icon-btn"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="space-y-3 text-xs">
             <div class="flex items-start space-x-3 bg-white/5 p-3 rounded-2xl border border-white/5">
-                <div class="w-7 h-7 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid fa-icons text-xs"></i></div>
-                <div><h4 class="font-semibold text-white/90 mb-0.5">1. 新增 App 圖示（包含多種格式）</h4><p class="text-white/60 leading-relaxed text-[11px]">補齊 favicon、Apple Touch Icon、PWA 安裝圖示等多種格式，桌面捷徑、分頁圖示、手機加入主畫面都會顯示正確的圖示。</p></div>
+                <div class="w-7 h-7 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid fa-image text-xs"></i></div>
+                <div><h4 class="font-semibold text-white/90 mb-0.5">1. 新增「自定背景」主題</h4><p class="text-white/60 leading-relaxed text-[11px]">主題選單新增上傳圖片或影片當背景的選項，雨滴效果會疊在你上傳的畫面上方，檔案存在本機瀏覽器中。</p></div>
             </div>
             <div class="flex items-start space-x-3 bg-white/5 p-3 rounded-2xl border border-white/5">
-                <div class="w-7 h-7 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid fa-xmark text-xs"></i></div>
-                <div><h4 class="font-semibold text-white/90 mb-0.5">2. 點擊設定視窗以外區域可退出</h4><p class="text-white/60 leading-relaxed text-[11px]">設定視窗現在點擊背景空白處就會自動關閉，不用每次都特地按右上角的關閉鈕。</p></div>
+                <div class="w-7 h-7 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid fa-spa text-xs"></i></div>
+                <div><h4 class="font-semibold text-white/90 mb-0.5">2. Zen 模式體驗優化</h4><p class="text-white/60 leading-relaxed text-[11px]">進入 Zen 模式會自動隱藏專注階段藥丸與時鐘秒數顯示，離開後自動恢復；也不再自動關閉桌面時鐘分割畫面。</p></div>
+            </div>
+            <div class="flex items-start space-x-3 bg-white/5 p-3 rounded-2xl border border-white/5">
+                <div class="w-7 h-7 rounded-xl bg-slate-500/20 text-slate-300 flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid fa-code text-xs"></i></div>
+                <div><h4 class="font-semibold text-white/90 mb-0.5">3. 開發者設定新增選項</h4><p class="text-white/60 leading-relaxed text-[11px]">新增「影片投影時可穿透點擊背景的 YouTube 嵌入網頁」選項。</p></div>
+            </div>
+            <div class="flex items-start space-x-3 bg-white/5 p-3 rounded-2xl border border-white/5">
+                <div class="w-7 h-7 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid fa-droplet text-xs"></i></div>
+                <div><h4 class="font-semibold text-white/90 mb-0.5">4. 介面透明度提升</h4><p class="text-white/60 leading-relaxed text-[11px]">按鈕、面板、靈動島等玻璃元件整體調得更透明；分割畫面開啟時底部工具列也不再跟著縮放，維持原本大小。</p></div>
+            </div>
+            <div class="flex items-start space-x-3 bg-white/5 p-3 rounded-2xl border border-white/5">
+                <div class="w-7 h-7 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid fa-broom text-xs"></i></div>
+                <div><h4 class="font-semibold text-white/90 mb-0.5">5. 移除視窗縮放動畫</h4><p class="text-white/60 leading-relaxed text-[11px]">拿掉調整視窗大小時畫面會縮放一下的「呼吸感」特效，改為即時反應不延遲。</p></div>
             </div>
         </div>
         <div class="pt-2 border-t border-white/10 flex items-center gap-2">
@@ -1803,7 +1843,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             <a href="https://github.com/henry01151111/AURA-Studio/" target="_blank" rel="noopener noreferrer" class="flex-1 bg-white hover:bg-slate-100 text-slate-900 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5 shadow-md active:scale-95"><i class="fa-brands fa-github text-sm"></i><span>GitHub 開源專案</span></a>
         </div>
         <div class="pt-1 flex flex-col space-y-2.5">
-            <button id="startFocusBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-2xl font-semibold text-xs shadow-lg shadow-indigo-600/30 transition flex items-center justify-center space-x-2 active:scale-95"><i class="fa-solid fa-wand-magic-sparkles"></i><span>探索 v1.3.1.3 正式版，開始使用</span></button>
+            <button id="startFocusBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-2xl font-semibold text-xs shadow-lg shadow-indigo-600/30 transition flex items-center justify-center space-x-2 active:scale-95"><i class="fa-solid fa-wand-magic-sparkles"></i><span>探索 v1.3.2 正式版，開始使用</span></button>
         </div>
     </div>
 </div>
@@ -1855,6 +1895,13 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "熔岩赤焰": "Molten Ember",
             "灼熱赤紅，燃燒鬥志": "Burning red, fuel your drive",
             "薰衣草暮色": "Lavender Dusk",
+            "自定背景": "Custom Background",
+            "圖片 / 影片": "Image / Video",
+            "上傳專屬於你的背景": "Upload your own background",
+            "更換檔案": "Change File",
+            "請選擇圖片或影片檔案": "Please select an image or video file",
+            "上傳失敗，請再試一次": "Upload failed, please try again",
+            "無法讀取自定背景，請重新上傳": "Could not load the custom background — please upload again",
             "紫霧迷離，夢境輕盈": "Violet haze, weightless dreams",
             "使用中": "Active",
             "套用主題": "Apply Theme",
@@ -2056,7 +2103,17 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "十月": "October",
             "十一月": "November",
             "十二月": "December",
-            "AURA Studio v1.3.1.3 正式版": "AURA Studio v1.3.1.3 Official",
+            "AURA Studio v1.3.2 正式版": "AURA Studio v1.3.2 Official",
+            "1. 新增「自定背景」主題": "1. New “Custom Background” Theme",
+            "主題選單新增上傳圖片或影片當背景的選項，雨滴效果會疊在你上傳的畫面上方，檔案存在本機瀏覽器中。": "Added an option in the theme menu to upload an image or video as the background; the rain effect layers on top of it, with the file stored locally in the browser.",
+            "2. Zen 模式體驗優化": "2. Zen Mode Experience Improvements",
+            "進入 Zen 模式會自動隱藏專注階段藥丸與時鐘秒數顯示，離開後自動恢復；也不再自動關閉桌面時鐘分割畫面。": "Entering Zen Mode now auto-hides the focus-phase pill and the clock's seconds, restoring them on exit; it also no longer auto-closes the desktop clock split view.",
+            "3. 開發者設定新增選項": "3. New Developer Setting",
+            "新增「影片投影時可穿透點擊背景的 YouTube 嵌入網頁」選項。": "Added an “Allow click-through to the background YouTube embed while projecting video” option.",
+            "4. 介面透明度提升": "4. Increased UI Transparency",
+            "按鈕、面板、靈動島等玻璃元件整體調得更透明；分割畫面開啟時底部工具列也不再跟著縮放，維持原本大小。": "Buttons, panels, the Dynamic Island and other glass elements are now more translucent overall; the bottom toolbar no longer resizes when split view is open, keeping its original size.",
+            "5. 移除視窗縮放動畫": "5. Removed Window-Resize Animation",
+            "拿掉調整視窗大小時畫面會縮放一下的「呼吸感」特效，改為即時反應不延遲。": "Removed the “breathing” scale effect that played when resizing the window — it now responds instantly with no delay.",
             "1. 新增 App 圖示（包含多種格式）": "1. Added App Icons (Multiple Formats)",
             "補齊 favicon、Apple Touch Icon、PWA 安裝圖示等多種格式，桌面捷徑、分頁圖示、手機加入主畫面都會顯示正確的圖示。": "Added favicon, Apple Touch Icon, PWA install icons and more — the desktop shortcut, browser tab, and “Add to Home Screen” on mobile now all show the correct icon.",
             "2. 點擊設定視窗以外區域可退出": "2. Click Outside Settings to Close",
@@ -2101,7 +2158,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "每次開啟 AURA Studio，都會先看到一段簡約文字淡入與呼吸感光暈的開場畫面。": "AURA Studio now greets you with a simple fade-in title and a soft breathing glow every time you open it.",
             "5. 新增 Gemini 對話助手": "5. New Gemini Chat Assistant",
             "擴充功能新增 AI 對話工具「Gemini 對話助手」，串接 Google Gemini AI Studio，可直接在分割畫面中提問、整理想法；安裝 App 視窗也新增「了解詳情」按鈕，可查看詳細安裝說明。": "A new AI chat tool, \"Gemini Chat Assistant,\" has been added to Extensions, connecting to Google Gemini AI Studio so you can ask questions and organize your thoughts right in the split view; the Install App window also gained a \"Learn More\" button with detailed install instructions.",
-            "探索 v1.3.1.3 正式版，開始使用": "Explore v1.3.1.3 — Get Started"
+            "探索 v1.3.2 正式版，開始使用": "Explore v1.3.2 — Get Started"
         };
         const enToZhMap = Object.fromEntries(Object.entries(zhToEnMap).map(([k,v]) => [v, k]));
         const zhToCnMap = {
@@ -2150,6 +2207,13 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "熔岩赤焰": "熔岩赤焰",
             "灼熱赤紅，燃燒鬥志": "灼热赤红，燃烧斗志",
             "薰衣草暮色": "薰衣草暮色",
+            "自定背景": "自定背景",
+            "圖片 / 影片": "图片 / 影片",
+            "上傳專屬於你的背景": "上传专属于你的背景",
+            "更換檔案": "更换文件",
+            "請選擇圖片或影片檔案": "请选择图片或影片文件",
+            "上傳失敗，請再試一次": "上传失败，请再试一次",
+            "無法讀取自定背景，請重新上傳": "无法读取自定背景，请重新上传",
             "紫霧迷離，夢境輕盈": "紫雾迷离，梦境轻盈",
             "使用中": "使用中",
             "套用主題": "套用主题",
@@ -2351,7 +2415,17 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "十月": "十月",
             "十一月": "十一月",
             "十二月": "十二月",
-            "AURA Studio v1.3.1.3 正式版": "AURA Studio v1.3.1.3 正式版",
+            "AURA Studio v1.3.2 正式版": "AURA Studio v1.3.2 正式版",
+            "1. 新增「自定背景」主題": "1. 新增「自定背景」主题",
+            "主題選單新增上傳圖片或影片當背景的選項，雨滴效果會疊在你上傳的畫面上方，檔案存在本機瀏覽器中。": "主题选单新增上传图片或影片当背景的选项，雨滴效果会迭在你上传的画面上方，档案存在本机浏览器中。",
+            "2. Zen 模式體驗優化": "2. Zen 模式体验优化",
+            "進入 Zen 模式會自動隱藏專注階段藥丸與時鐘秒數顯示，離開後自動恢復；也不再自動關閉桌面時鐘分割畫面。": "进入 Zen 模式会自动隐藏专注阶段药丸与时钟秒数显示，离开后自动恢复；也不再自动关闭桌面时钟分割画面。",
+            "3. 開發者設定新增選項": "3. 开发者设定新增选项",
+            "新增「影片投影時可穿透點擊背景的 YouTube 嵌入網頁」選項。": "新增「影片投影时可穿透点击背景的 YouTube 嵌入网页」选项。",
+            "4. 介面透明度提升": "4. 介面透明度提升",
+            "按鈕、面板、靈動島等玻璃元件整體調得更透明；分割畫面開啟時底部工具列也不再跟著縮放，維持原本大小。": "按钮、面板、灵动岛等玻璃元件整体调得更透明；分割画面开启时底部工具列也不再跟着缩放，维持原本大小。",
+            "5. 移除視窗縮放動畫": "5. 移除视窗缩放动画",
+            "拿掉調整視窗大小時畫面會縮放一下的「呼吸感」特效，改為即時反應不延遲。": "拿掉调整视窗大小时画面会缩放一下的「呼吸感」特效，改为即时反应不延迟。",
             "1. 新增 App 圖示（包含多種格式）": "1. 新增 App 图标（包含多种格式）",
             "補齊 favicon、Apple Touch Icon、PWA 安裝圖示等多種格式，桌面捷徑、分頁圖示、手機加入主畫面都會顯示正確的圖示。": "补齐 favicon、Apple Touch Icon、PWA 安装图标等多种格式，桌面捷径、分页图标、手机加入主屏幕都会显示正确的图标。",
             "2. 點擊設定視窗以外區域可退出": "2. 点击设定窗口以外区域可退出",
@@ -2396,7 +2470,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "每次開啟 AURA Studio，都會先看到一段簡約文字淡入與呼吸感光暈的開場畫面。": "每次开启 AURA Studio，都会先看到一段简约文字淡入与呼吸感光晕的开场画面。",
             "5. 新增 Gemini 對話助手": "5. 新增 Gemini 对话助手",
             "擴充功能新增 AI 對話工具「Gemini 對話助手」，串接 Google Gemini AI Studio，可直接在分割畫面中提問、整理想法；安裝 App 視窗也新增「了解詳情」按鈕，可查看詳細安裝說明。": "扩充功能新增 AI 对话工具「Gemini 对话助手」，串接 Google Gemini AI Studio，可直接在分割画面中提问、整理想法；安装 App 视窗也新增「了解详情」按钮，可查看详细安装说明。",
-            "探索 v1.3.1.3 正式版，開始使用": "探索 v1.3.1.3 正式版，开始使用",
+            "探索 v1.3.2 正式版，開始使用": "探索 v1.3.2 正式版，开始使用",
         };
         const cnToZhMap = Object.fromEntries(Object.entries(zhToCnMap).map(([k,v]) => [v, k]));
         const zhToJaMap = {
@@ -2445,6 +2519,13 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "熔岩赤焰": "溶岩の残り火",
             "灼熱赤紅，燃燒鬥志": "燃え盛る赤、闘志を燃やす",
             "薰衣草暮色": "ラベンダーの黄昏",
+            "自定背景": "カスタム背景",
+            "圖片 / 影片": "画像 / 動画",
+            "上傳專屬於你的背景": "自分だけの背景をアップロード",
+            "更換檔案": "ファイルを変更",
+            "請選擇圖片或影片檔案": "画像または動画ファイルを選択してください",
+            "上傳失敗，請再試一次": "アップロードに失敗しました。もう一度お試しください",
+            "無法讀取自定背景，請重新上傳": "カスタム背景を読み込めません。再アップロードしてください",
             "紫霧迷離，夢境輕盈": "紫の霧、軽やかな夢心地",
             "使用中": "使用中",
             "套用主題": "テーマを適用",
@@ -2646,7 +2727,17 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "十月": "10月",
             "十一月": "11月",
             "十二月": "12月",
-            "AURA Studio v1.3.1.3 正式版": "AURA Studio v1.3.1.3 正式版",
+            "AURA Studio v1.3.2 正式版": "AURA Studio v1.3.2 正式版",
+            "1. 新增「自定背景」主題": "1. 新しい「カスタム背景」テーマ",
+            "主題選單新增上傳圖片或影片當背景的選項，雨滴效果會疊在你上傳的畫面上方，檔案存在本機瀏覽器中。": "テーマメニューに画像や動画を背景としてアップロードするオプションを追加。雨エフェクトはアップロードした画面の上に重なり、ファイルはブラウザのローカルに保存されます。",
+            "2. Zen 模式體驗優化": "2. Zenモード体験の改善",
+            "進入 Zen 模式會自動隱藏專注階段藥丸與時鐘秒數顯示，離開後自動恢復；也不再自動關閉桌面時鐘分割畫面。": "Zenモードに入ると集中フェーズのピルと時計の秒表示が自動的に非表示になり、終了すると自動的に元に戻ります。デスクトップ時計の分割画面も自動的には閉じなくなりました。",
+            "3. 開發者設定新增選項": "3. 開発者設定に新オプション追加",
+            "新增「影片投影時可穿透點擊背景的 YouTube 嵌入網頁」選項。": "「動画をプロジェクションしている間、背景のYouTube埋め込みページをクリックで透過できるようにする」オプションを追加。",
+            "4. 介面透明度提升": "4. UIの透明度を向上",
+            "按鈕、面板、靈動島等玻璃元件整體調得更透明；分割畫面開啟時底部工具列也不再跟著縮放，維持原本大小。": "ボタン、パネル、ダイナミックアイランドなどのガラス要素全体をより透明に調整。分割画面を開いても下部ツールバーのサイズは変わらず、元のサイズを維持します。",
+            "5. 移除視窗縮放動畫": "5. ウィンドウリサイズ時のアニメーションを削除",
+            "拿掉調整視窗大小時畫面會縮放一下的「呼吸感」特效，改為即時反應不延遲。": "ウィンドウサイズ変更時に画面が縮んでから戻る「呼吸感」エフェクトを削除し、即座に反応するように変更しました。",
             "1. 新增 App 圖示（包含多種格式）": "1. アプリアイコンを追加（複数フォーマット対応）",
             "補齊 favicon、Apple Touch Icon、PWA 安裝圖示等多種格式，桌面捷徑、分頁圖示、手機加入主畫面都會顯示正確的圖示。": "favicon、Apple Touch Icon、PWAインストールアイコンなどを追加。デスクトップショートカット、タブアイコン、スマホのホーム画面追加でも正しいアイコンが表示されます。",
             "2. 點擊設定視窗以外區域可退出": "2. 設定ウィンドウの外側をクリックして閉じる",
@@ -2691,7 +2782,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "每次開啟 AURA Studio，都會先看到一段簡約文字淡入與呼吸感光暈的開場畫面。": "AURA Studioを開くたびに、シンプルなタイトルのフェードインと穏やかな呼吸のような輝きで迎えてくれます。",
             "5. 新增 Gemini 對話助手": "5. Gemini チャットアシスタントを追加",
             "擴充功能新增 AI 對話工具「Gemini 對話助手」，串接 Google Gemini AI Studio，可直接在分割畫面中提問、整理想法；安裝 App 視窗也新增「了解詳情」按鈕，可查看詳細安裝說明。": "拡張機能に新しいAIチャットツール「Geminiチャットアシスタント」が追加され、Google Gemini AI Studioと接続して分割画面内で直接質問したり考えを整理したりできます。アプリのインストールウィンドウにも「詳細を見る」ボタンが追加され、詳しいインストール手順を確認できます。",
-            "探索 v1.3.1.3 正式版，開始使用": "v1.3.1.3 正式版を見る、使ってみる",
+            "探索 v1.3.2 正式版，開始使用": "v1.3.2 正式版を見る、使ってみる",
         };
         const jaToZhMap = Object.fromEntries(Object.entries(zhToJaMap).map(([k,v]) => [v, k]));
         const zhToKoMap = {
@@ -2740,6 +2831,13 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "熔岩赤焰": "용암의 불씨",
             "灼熱赤紅，燃燒鬥志": "타오르는 붉음, 불타는 의지",
             "薰衣草暮色": "라벤더 황혼",
+            "自定背景": "사용자 지정 배경",
+            "圖片 / 影片": "이미지 / 동영상",
+            "上傳專屬於你的背景": "나만의 배경을 업로드하세요",
+            "更換檔案": "파일 변경",
+            "請選擇圖片或影片檔案": "이미지 또는 동영상 파일을 선택하세요",
+            "上傳失敗，請再試一次": "업로드에 실패했습니다. 다시 시도해 주세요",
+            "無法讀取自定背景，請重新上傳": "사용자 지정 배경을 불러올 수 없습니다. 다시 업로드해 주세요",
             "紫霧迷離，夢境輕盈": "보랏빛 안개, 가벼운 꿈결",
             "使用中": "사용 중",
             "套用主題": "테마 적용",
@@ -2941,7 +3039,17 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "十月": "10월",
             "十一月": "11월",
             "十二月": "12월",
-            "AURA Studio v1.3.1.3 正式版": "AURA Studio v1.3.1.3 정식 버전",
+            "AURA Studio v1.3.2 正式版": "AURA Studio v1.3.2 정식 버전",
+            "1. 新增「自定背景」主題": "1. 새로운 '사용자 지정 배경' 테마",
+            "主題選單新增上傳圖片或影片當背景的選項，雨滴效果會疊在你上傳的畫面上方，檔案存在本機瀏覽器中。": "테마 메뉴에 이미지나 동영상을 배경으로 업로드하는 옵션이 추가되었습니다. 빗방울 효과가 업로드한 화면 위에 겹쳐지며, 파일은 브라우저 로컬에 저장됩니다.",
+            "2. Zen 模式體驗優化": "2. Zen 모드 경험 개선",
+            "進入 Zen 模式會自動隱藏專注階段藥丸與時鐘秒數顯示，離開後自動恢復；也不再自動關閉桌面時鐘分割畫面。": "Zen 모드에 들어가면 집중 단계 알약과 시계 초 표시가 자동으로 숨겨지고, 나가면 자동으로 복원됩니다. 데스크톱 시계 분할 화면도 더 이상 자동으로 닫히지 않습니다.",
+            "3. 開發者設定新增選項": "3. 개발자 설정에 새 옵션 추가",
+            "新增「影片投影時可穿透點擊背景的 YouTube 嵌入網頁」選項。": "'동영상 투사 중 배경의 YouTube 삽입 페이지를 클릭으로 통과할 수 있게 함' 옵션이 추가되었습니다.",
+            "4. 介面透明度提升": "4. UI 투명도 향상",
+            "按鈕、面板、靈動島等玻璃元件整體調得更透明；分割畫面開啟時底部工具列也不再跟著縮放，維持原本大小。": "버튼, 패널, 다이나믹 아일랜드 등 유리 요소 전체가 더 투명해졌습니다. 분할 화면을 열어도 하단 툴바 크기가 더 이상 바뀌지 않고 원래 크기를 유지합니다.",
+            "5. 移除視窗縮放動畫": "5. 창 크기 조절 애니메이션 제거",
+            "拿掉調整視窗大小時畫面會縮放一下的「呼吸感」特效，改為即時反應不延遲。": "창 크기를 조절할 때 화면이 축소되었다가 복원되는 '숨쉬는 듯한' 효과를 제거하여 지연 없이 즉시 반응하도록 변경했습니다.",
             "1. 新增 App 圖示（包含多種格式）": "1. 앱 아이콘 추가(여러 형식 지원)",
             "補齊 favicon、Apple Touch Icon、PWA 安裝圖示等多種格式，桌面捷徑、分頁圖示、手機加入主畫面都會顯示正確的圖示。": "favicon, Apple Touch Icon, PWA 설치 아이콘 등을 추가했습니다. 바탕화면 바로가기, 브라우저 탭, 모바일 홈 화면에 추가할 때 모두 올바른 아이콘이 표시됩니다.",
             "2. 點擊設定視窗以外區域可退出": "2. 설정 창 바깥을 클릭하면 닫힘",
@@ -2986,7 +3094,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "每次開啟 AURA Studio，都會先看到一段簡約文字淡入與呼吸感光暈的開場畫面。": "AURA Studio를 열 때마다 간결한 타이틀 페이드인과 은은한 숨 쉬는 듯한 빛 효과로 맞이합니다.",
             "5. 新增 Gemini 對話助手": "5. Gemini 대화 도우미 추가",
             "擴充功能新增 AI 對話工具「Gemini 對話助手」，串接 Google Gemini AI Studio，可直接在分割畫面中提問、整理想法；安裝 App 視窗也新增「了解詳情」按鈕，可查看詳細安裝說明。": "확장 기능에 AI 대화 도구 'Gemini 대화 도우미'가 추가되어 Google Gemini AI Studio와 연결해 분할 화면에서 바로 질문하고 생각을 정리할 수 있습니다. 앱 설치 창에도 '자세히 보기' 버튼이 추가되어 자세한 설치 안내를 볼 수 있습니다.",
-            "探索 v1.3.1.3 正式版，開始使用": "v1.3.1.3 정식 버전 살펴보기, 시작하기",
+            "探索 v1.3.2 正式版，開始使用": "v1.3.2 정식 버전 살펴보기, 시작하기",
         };
         const koToZhMap = Object.fromEntries(Object.entries(zhToKoMap).map(([k,v]) => [v, k]));
         const zhToFrMap = {
@@ -3035,6 +3143,13 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "熔岩赤焰": "Braise ardente",
             "灼熱赤紅，燃燒鬥志": "Rouge incandescent, attise ta détermination",
             "薰衣草暮色": "Crépuscule de lavande",
+            "自定背景": "Arrière-plan personnalisé",
+            "圖片 / 影片": "Image / Vidéo",
+            "上傳專屬於你的背景": "Importez votre propre arrière-plan",
+            "更換檔案": "Changer de fichier",
+            "請選擇圖片或影片檔案": "Veuillez sélectionner un fichier image ou vidéo",
+            "上傳失敗，請再試一次": "Échec de l'import, veuillez réessayer",
+            "無法讀取自定背景，請重新上傳": "Impossible de charger l'arrière-plan personnalisé — veuillez le réimporter",
             "紫霧迷離，夢境輕盈": "Brume violette, rêves en apesanteur",
             "使用中": "Actif",
             "套用主題": "Appliquer le thème",
@@ -3236,7 +3351,17 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "十月": "Octobre",
             "十一月": "Novembre",
             "十二月": "Décembre",
-            "AURA Studio v1.3.1.3 正式版": "AURA Studio v1.3.1.3 Officielle",
+            "AURA Studio v1.3.2 正式版": "AURA Studio v1.3.2 Officielle",
+            "1. 新增「自定背景」主題": "1. Nouveau thème « Arrière-plan personnalisé »",
+            "主題選單新增上傳圖片或影片當背景的選項，雨滴效果會疊在你上傳的畫面上方，檔案存在本機瀏覽器中。": "Ajout d'une option dans le menu des thèmes pour importer une image ou une vidéo comme arrière-plan ; l'effet de pluie se superpose dessus, le fichier étant stocké localement dans le navigateur.",
+            "2. Zen 模式體驗優化": "2. Améliorations de l'expérience du mode Zen",
+            "進入 Zen 模式會自動隱藏專注階段藥丸與時鐘秒數顯示，離開後自動恢復；也不再自動關閉桌面時鐘分割畫面。": "L'entrée en mode Zen masque désormais automatiquement la pilule de phase de concentration et les secondes de l'horloge, les restaurant à la sortie ; il ne ferme plus automatiquement l'écran partagé de l'horloge de bureau.",
+            "3. 開發者設定新增選項": "3. Nouveau paramètre développeur",
+            "新增「影片投影時可穿透點擊背景的 YouTube 嵌入網頁」選項。": "Ajout d'une option « Autoriser le clic à travers la page YouTube intégrée en arrière-plan pendant la projection vidéo ».",
+            "4. 介面透明度提升": "4. Transparence de l'interface améliorée",
+            "按鈕、面板、靈動島等玻璃元件整體調得更透明；分割畫面開啟時底部工具列也不再跟著縮放，維持原本大小。": "Boutons, panneaux, Dynamic Island et autres éléments vitrés sont désormais plus translucides dans l'ensemble ; la barre d'outils du bas ne se redimensionne plus en mode écran partagé, conservant sa taille d'origine.",
+            "5. 移除視窗縮放動畫": "5. Suppression de l'animation de redimensionnement de fenêtre",
+            "拿掉調整視窗大小時畫面會縮放一下的「呼吸感」特效，改為即時反應不延遲。": "Suppression de l'effet de « respiration » qui se déclenchait lors du redimensionnement de la fenêtre — la réponse est désormais instantanée, sans délai.",
             "1. 新增 App 圖示（包含多種格式）": "1. Ajout des icônes de l'application (plusieurs formats)",
             "補齊 favicon、Apple Touch Icon、PWA 安裝圖示等多種格式，桌面捷徑、分頁圖示、手機加入主畫面都會顯示正確的圖示。": "Ajout du favicon, de l'icône Apple Touch, des icônes d'installation PWA et plus encore — le raccourci bureau, l'onglet du navigateur et l'ajout à l'écran d'accueil mobile affichent désormais tous la bonne icône.",
             "2. 點擊設定視窗以外區域可退出": "2. Cliquer en dehors des paramètres pour fermer",
@@ -3281,7 +3406,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "每次開啟 AURA Studio，都會先看到一段簡約文字淡入與呼吸感光暈的開場畫面。": "AURA Studio vous accueille désormais, à chaque ouverture, par un titre qui apparaît en fondu accompagné d'une douce lueur respirante.",
             "5. 新增 Gemini 對話助手": "5. Nouvel assistant de chat Gemini",
             "擴充功能新增 AI 對話工具「Gemini 對話助手」，串接 Google Gemini AI Studio，可直接在分割畫面中提問、整理想法；安裝 App 視窗也新增「了解詳情」按鈕，可查看詳細安裝說明。": "Un nouvel outil de chat IA, « Assistant de chat Gemini », a été ajouté aux extensions : connecté à Google Gemini AI Studio, il permet de poser des questions et d'organiser ses idées directement dans la vue partagée. La fenêtre d'installation de l'application comporte aussi un nouveau bouton « En savoir plus » avec des instructions d'installation détaillées.",
-            "探索 v1.3.1.3 正式版，開始使用": "Découvrir la version v1.3.1.3, commencer",
+            "探索 v1.3.2 正式版，開始使用": "Découvrir la version v1.3.2, commencer",
         };
         const frToZhMap = Object.fromEntries(Object.entries(zhToFrMap).map(([k,v]) => [v, k]));
         const zhToRuMap = {
@@ -3330,6 +3455,13 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "熔岩赤焰": "Тлеющая лава",
             "灼熱赤紅，燃燒鬥志": "Пылающий багрянец, разжигающий решимость",
             "薰衣草暮色": "Лавандовые сумерки",
+            "自定背景": "Свой фон",
+            "圖片 / 影片": "Изображение / Видео",
+            "上傳專屬於你的背景": "Загрузите собственный фон",
+            "更換檔案": "Сменить файл",
+            "請選擇圖片或影片檔案": "Пожалуйста, выберите файл изображения или видео",
+            "上傳失敗，請再試一次": "Загрузка не удалась, попробуйте снова",
+            "無法讀取自定背景，請重新上傳": "Не удалось загрузить свой фон — загрузите его снова",
             "紫霧迷離，夢境輕盈": "Фиолетовая дымка, невесомые грёзы",
             "使用中": "Активна",
             "套用主題": "Применить тему",
@@ -3531,7 +3663,17 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "十月": "Октябрь",
             "十一月": "Ноябрь",
             "十二月": "Декабрь",
-            "AURA Studio v1.3.1.3 正式版": "AURA Studio v1.3.1.3 — официальный релиз",
+            "AURA Studio v1.3.2 正式版": "AURA Studio v1.3.2 — официальный релиз",
+            "1. 新增「自定背景」主題": "1. Новая тема «Свой фон»",
+            "主題選單新增上傳圖片或影片當背景的選項，雨滴效果會疊在你上傳的畫面上方，檔案存在本機瀏覽器中。": "В меню тем добавлена возможность загрузить изображение или видео в качестве фона; эффект дождя накладывается поверх него, файл хранится локально в браузере.",
+            "2. Zen 模式體驗優化": "2. Улучшения режима Zen",
+            "進入 Zen 模式會自動隱藏專注階段藥丸與時鐘秒數顯示，離開後自動恢復；也不再自動關閉桌面時鐘分割畫面。": "При входе в режим Zen теперь автоматически скрываются таблетка фазы фокусировки и секунды на часах, восстанавливаясь при выходе; разделённый экран настольных часов больше не закрывается автоматически.",
+            "3. 開發者設定新增選項": "3. Новая настройка разработчика",
+            "新增「影片投影時可穿透點擊背景的 YouTube 嵌入網頁」選項。": "Добавлена опция «Разрешить клики сквозь встроенную страницу YouTube на фоне во время проекции видео».",
+            "4. 介面透明度提升": "4. Повышена прозрачность интерфейса",
+            "按鈕、面板、靈動島等玻璃元件整體調得更透明；分割畫面開啟時底部工具列也不再跟著縮放，維持原本大小。": "Кнопки, панели, Dynamic Island и другие стеклянные элементы стали более прозрачными в целом; нижняя панель инструментов больше не меняет размер при открытом разделённом экране, сохраняя исходный размер.",
+            "5. 移除視窗縮放動畫": "5. Удалена анимация изменения размера окна",
+            "拿掉調整視窗大小時畫面會縮放一下的「呼吸感」特效，改為即時反應不延遲。": "Убран эффект «дыхания» при изменении размера окна — теперь реакция мгновенная, без задержки.",
             "1. 新增 App 圖示（包含多種格式）": "1. Добавлены значки приложения (несколько форматов)",
             "補齊 favicon、Apple Touch Icon、PWA 安裝圖示等多種格式，桌面捷徑、分頁圖示、手機加入主畫面都會顯示正確的圖示。": "Добавлены favicon, Apple Touch Icon, значки для установки PWA и другие — ярлык на рабочем столе, вкладка браузера и добавление на главный экран телефона теперь показывают правильный значок.",
             "2. 點擊設定視窗以外區域可退出": "2. Закрытие настроек кликом за пределами окна",
@@ -3576,7 +3718,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "每次開啟 AURA Studio，都會先看到一段簡約文字淡入與呼吸感光暈的開場畫面。": "Теперь при каждом открытии AURA Studio вас встречает лаконичное название с плавным появлением и мягким дышащим свечением.",
             "5. 新增 Gemini 對話助手": "5. Новый чат-помощник Gemini",
             "擴充功能新增 AI 對話工具「Gemini 對話助手」，串接 Google Gemini AI Studio，可直接在分割畫面中提問、整理想法；安裝 App 視窗也新增「了解詳情」按鈕，可查看詳細安裝說明。": "В расширения добавлен новый ИИ-инструмент для общения «Чат-помощник Gemini», подключённый к Google Gemini AI Studio — теперь можно задавать вопросы и упорядочивать мысли прямо в разделённом экране. В окне установки приложения также появилась кнопка «Узнать больше» с подробной инструкцией по установке.",
-            "探索 v1.3.1.3 正式版，開始使用": "Узнать о v1.3.1.3, начать работу",
+            "探索 v1.3.2 正式版，開始使用": "Узнать о v1.3.2, начать работу",
         };
         const ruToZhMap = Object.fromEntries(Object.entries(zhToRuMap).map(([k,v]) => [v, k]));
         const zhToEsMap = {
@@ -3625,6 +3767,13 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "熔岩赤焰": "Brasa ardiente",
             "灼熱赤紅，燃燒鬥志": "Rojo incandescente, aviva tu determinación",
             "薰衣草暮色": "Crepúsculo de lavanda",
+            "自定背景": "Fondo personalizado",
+            "圖片 / 影片": "Imagen / Video",
+            "上傳專屬於你的背景": "Sube tu propio fondo",
+            "更換檔案": "Cambiar archivo",
+            "請選擇圖片或影片檔案": "Selecciona un archivo de imagen o video",
+            "上傳失敗，請再試一次": "Error al subir, inténtalo de nuevo",
+            "無法讀取自定背景，請重新上傳": "No se pudo cargar el fondo personalizado; súbelo de nuevo",
             "紫霧迷離，夢境輕盈": "Bruma violeta, sueños ingrávidos",
             "使用中": "Activo",
             "套用主題": "Aplicar tema",
@@ -3826,7 +3975,17 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "十月": "Octubre",
             "十一月": "Noviembre",
             "十二月": "Diciembre",
-            "AURA Studio v1.3.1.3 正式版": "AURA Studio v1.3.1.3 Oficial",
+            "AURA Studio v1.3.2 正式版": "AURA Studio v1.3.2 Oficial",
+            "1. 新增「自定背景」主題": "1. Nuevo tema «Fondo personalizado»",
+            "主題選單新增上傳圖片或影片當背景的選項，雨滴效果會疊在你上傳的畫面上方，檔案存在本機瀏覽器中。": "Se añadió una opción en el menú de temas para subir una imagen o video como fondo; el efecto de lluvia se superpone encima, y el archivo se guarda localmente en el navegador.",
+            "2. Zen 模式體驗優化": "2. Mejoras en la experiencia del modo Zen",
+            "進入 Zen 模式會自動隱藏專注階段藥丸與時鐘秒數顯示，離開後自動恢復；也不再自動關閉桌面時鐘分割畫面。": "Al entrar en el modo Zen ahora se oculta automáticamente la píldora de fase de enfoque y los segundos del reloj, restaurándolos al salir; tampoco cierra automáticamente la vista dividida del reloj de escritorio.",
+            "3. 開發者設定新增選項": "3. Nuevo ajuste de desarrollador",
+            "新增「影片投影時可穿透點擊背景的 YouTube 嵌入網頁」選項。": "Se añadió la opción «Permitir hacer clic a través de la página de YouTube incrustada de fondo durante la proyección de video».",
+            "4. 介面透明度提升": "4. Mayor transparencia en la interfaz",
+            "按鈕、面板、靈動島等玻璃元件整體調得更透明；分割畫面開啟時底部工具列也不再跟著縮放，維持原本大小。": "Botones, paneles, la Dynamic Island y otros elementos de vidrio son ahora más translúcidos en general; la barra de herramientas inferior ya no cambia de tamaño con la vista dividida abierta, manteniendo su tamaño original.",
+            "5. 移除視窗縮放動畫": "5. Se eliminó la animación al redimensionar la ventana",
+            "拿掉調整視窗大小時畫面會縮放一下的「呼吸感」特效，改為即時反應不延遲。": "Se eliminó el efecto de “respiración” que se reproducía al redimensionar la ventana; ahora responde al instante sin demora.",
             "1. 新增 App 圖示（包含多種格式）": "1. Se añadieron iconos de la app (varios formatos)",
             "補齊 favicon、Apple Touch Icon、PWA 安裝圖示等多種格式，桌面捷徑、分頁圖示、手機加入主畫面都會顯示正確的圖示。": "Se añadieron favicon, Apple Touch Icon, iconos de instalación PWA y más; el acceso directo del escritorio, la pestaña del navegador y “añadir a la pantalla de inicio” en el móvil ahora muestran el icono correcto.",
             "2. 點擊設定視窗以外區域可退出": "2. Clic fuera de Ajustes para cerrar",
@@ -3871,7 +4030,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "每次開啟 AURA Studio，都會先看到一段簡約文字淡入與呼吸感光暈的開場畫面。": "Cada vez que abres AURA Studio, te recibe un título que aparece suavemente junto con un resplandor que respira con calma.",
             "5. 新增 Gemini 對話助手": "5. Nuevo asistente de chat Gemini",
             "擴充功能新增 AI 對話工具「Gemini 對話助手」，串接 Google Gemini AI Studio，可直接在分割畫面中提問、整理想法；安裝 App 視窗也新增「了解詳情」按鈕，可查看詳細安裝說明。": "Se añadió una nueva herramienta de chat con IA, «Asistente de chat Gemini», a Extensiones, conectada a Google Gemini AI Studio para que puedas hacer preguntas y organizar tus ideas directamente en la vista dividida; la ventana de instalación de la app también incorpora un botón «Más información» con instrucciones de instalación detalladas.",
-            "探索 v1.3.1.3 正式版，開始使用": "Explora la versión v1.3.1.3, empieza ahora",
+            "探索 v1.3.2 正式版，開始使用": "Explora la versión v1.3.2, empieza ahora",
         };
         const esToZhMap = Object.fromEntries(Object.entries(zhToEsMap).map(([k,v]) => [v, k]));
         const zhToHiMap = {
@@ -3920,6 +4079,13 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "熔岩赤焰": "सुलगता अंगारा",
             "灼熱赤紅，燃燒鬥志": "धधकता लाल, जज़्बे को सुलगाए",
             "薰衣草暮色": "लैवेंडर की सांझ",
+            "自定背景": "कस्टम बैकग्राउंड",
+            "圖片 / 影片": "इमेज / वीडियो",
+            "上傳專屬於你的背景": "अपनी खुद की बैकग्राउंड अपलोड करें",
+            "更換檔案": "फ़ाइल बदलें",
+            "請選擇圖片或影片檔案": "कृपया इमेज या वीडियो फ़ाइल चुनें",
+            "上傳失敗，請再試一次": "अपलोड विफल रहा, कृपया फिर से कोशिश करें",
+            "無法讀取自定背景，請重新上傳": "कस्टम बैकग्राउंड लोड नहीं हो सका, कृपया फिर से अपलोड करें",
             "紫霧迷離，夢境輕盈": "बैंगनी धुंध, हल्के सपने",
             "使用中": "सक्रिय",
             "套用主題": "थीम लागू करें",
@@ -4121,7 +4287,17 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "十月": "अक्टूबर",
             "十一月": "नवंबर",
             "十二月": "दिसंबर",
-            "AURA Studio v1.3.1.3 正式版": "AURA Studio v1.3.1.3 आधिकारिक संस्करण",
+            "AURA Studio v1.3.2 正式版": "AURA Studio v1.3.2 आधिकारिक संस्करण",
+            "1. 新增「自定背景」主題": "1. नई “कस्टम बैकग्राउंड” थीम",
+            "主題選單新增上傳圖片或影片當背景的選項，雨滴效果會疊在你上傳的畫面上方，檔案存在本機瀏覽器中。": "थीम मेनू में इमेज या वीडियो को बैकग्राउंड के रूप में अपलोड करने का विकल्प जोड़ा गया; बारिश का प्रभाव आपकी अपलोड की गई तस्वीर के ऊपर दिखता है, फ़ाइल ब्राउज़र में स्थानीय रूप से सेव होती है।",
+            "2. Zen 模式體驗優化": "2. Zen मोड अनुभव में सुधार",
+            "進入 Zen 模式會自動隱藏專注階段藥丸與時鐘秒數顯示，離開後自動恢復；也不再自動關閉桌面時鐘分割畫面。": "Zen मोड में जाने पर फ़ोकस-फेज़ पिल और घड़ी के सेकंड अपने आप छिप जाते हैं, बाहर निकलने पर वापस आ जाते हैं; अब यह डेस्कटॉप क्लॉक का स्प्लिट व्यू भी अपने आप बंद नहीं करता।",
+            "3. 開發者設定新增選項": "3. डेवलपर सेटिंग्स में नया विकल्प",
+            "新增「影片投影時可穿透點擊背景的 YouTube 嵌入網頁」選項。": "“वीडियो प्रोजेक्शन के दौरान बैकग्राउंड के YouTube एम्बेड पेज पर क्लिक करके पार जाने की अनुमति दें” विकल्प जोड़ा गया।",
+            "4. 介面透明度提升": "4. UI पारदर्शिता में सुधार",
+            "按鈕、面板、靈動島等玻璃元件整體調得更透明；分割畫面開啟時底部工具列也不再跟著縮放，維持原本大小。": "बटन, पैनल, डायनामिक आइलैंड जैसे ग्लास एलिमेंट्स अब कुल मिलाकर अधिक पारदर्शी हैं; स्प्लिट व्यू खुला होने पर निचली टूलबार अब आकार नहीं बदलती, अपना मूल आकार बनाए रखती है।",
+            "5. 移除視窗縮放動畫": "5. विंडो रीसाइज़ एनिमेशन हटाया गया",
+            "拿掉調整視窗大小時畫面會縮放一下的「呼吸感」特效，改為即時反應不延遲。": "विंडो का आकार बदलने पर स्क्रीन के सिकुड़ने-फैलने वाला “सांस लेने जैसा” इफ़ेक्ट हटा दिया गया है; अब यह बिना देरी के तुरंत प्रतिक्रिया देता है।",
             "1. 新增 App 圖示（包含多種格式）": "1. ऐप आइकन जोड़े गए (कई फ़ॉर्मेट)",
             "補齊 favicon、Apple Touch Icon、PWA 安裝圖示等多種格式，桌面捷徑、分頁圖示、手機加入主畫面都會顯示正確的圖示。": "favicon, Apple Touch Icon, PWA इंस्टॉल आइकन और अन्य जोड़े गए; डेस्कटॉप शॉर्टकट, ब्राउज़र टैब और मोबाइल पर “होम स्क्रीन पर जोड़ें” सभी में अब सही आइकन दिखेगा।",
             "2. 點擊設定視窗以外區域可退出": "2. सेटिंग्स विंडो के बाहर क्लिक करने पर बंद होगी",
@@ -4166,7 +4342,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "每次開啟 AURA Studio，都會先看到一段簡約文字淡入與呼吸感光暈的開場畫面。": "अब हर बार AURA Studio खोलने पर एक सरल शीर्षक फेड-इन और हल्की साँस जैसी चमक आपका स्वागत करती है।",
             "5. 新增 Gemini 對話助手": "5. नया Gemini चैट सहायक",
             "擴充功能新增 AI 對話工具「Gemini 對話助手」，串接 Google Gemini AI Studio，可直接在分割畫面中提問、整理想法；安裝 App 視窗也新增「了解詳情」按鈕，可查看詳細安裝說明。": "एक्सटेंशन में एक नया AI चैट टूल \"Gemini चैट सहायक\" जोड़ा गया है, जो Google Gemini AI Studio से जुड़ा है और स्प्लिट व्यू में सीधे सवाल पूछने व विचार व्यवस्थित करने देता है; ऐप इंस्टॉल विंडो में भी \"और जानें\" बटन जोड़ा गया है, जो विस्तृत इंस्टॉलेशन निर्देश दिखाता है।",
-            "探索 v1.3.1.3 正式版，開始使用": "v1.3.1.3 आधिकारिक संस्करण देखें, शुरू करें",
+            "探索 v1.3.2 正式版，開始使用": "v1.3.2 आधिकारिक संस्करण देखें, शुरू करें",
         };
         const hiToZhMap = Object.fromEntries(Object.entries(zhToHiMap).map(([k,v]) => [v, k]));
         const zhToPtMap = {
@@ -4215,6 +4391,13 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "熔岩赤焰": "Brasa em chamas",
             "灼熱赤紅，燃燒鬥志": "Vermelho incandescente, acenda sua determinação",
             "薰衣草暮色": "Crepúsculo de lavanda",
+            "自定背景": "Plano de fundo personalizado",
+            "圖片 / 影片": "Imagem / Vídeo",
+            "上傳專屬於你的背景": "Envie seu próprio plano de fundo",
+            "更換檔案": "Trocar arquivo",
+            "請選擇圖片或影片檔案": "Selecione um arquivo de imagem ou vídeo",
+            "上傳失敗，請再試一次": "Falha no envio, tente novamente",
+            "無法讀取自定背景，請重新上傳": "Não foi possível carregar o plano de fundo personalizado; envie novamente",
             "紫霧迷離，夢境輕盈": "Névoa violeta, sonhos leves",
             "使用中": "Ativo",
             "套用主題": "Aplicar tema",
@@ -4416,7 +4599,17 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "十月": "Outubro",
             "十一月": "Novembro",
             "十二月": "Dezembro",
-            "AURA Studio v1.3.1.3 正式版": "AURA Studio v1.3.1.3 Oficial",
+            "AURA Studio v1.3.2 正式版": "AURA Studio v1.3.2 Oficial",
+            "1. 新增「自定背景」主題": "1. Novo tema “Plano de fundo personalizado”",
+            "主題選單新增上傳圖片或影片當背景的選項，雨滴效果會疊在你上傳的畫面上方，檔案存在本機瀏覽器中。": "Adicionada uma opção no menu de temas para enviar uma imagem ou vídeo como plano de fundo; o efeito de chuva fica sobreposto a ele, com o arquivo armazenado localmente no navegador.",
+            "2. Zen 模式體驗優化": "2. Melhorias na experiência do Modo Zen",
+            "進入 Zen 模式會自動隱藏專注階段藥丸與時鐘秒數顯示，離開後自動恢復；也不再自動關閉桌面時鐘分割畫面。": "Entrar no Modo Zen agora oculta automaticamente a pílula de fase de foco e os segundos do relógio, restaurando-os ao sair; também não fecha mais automaticamente a tela dividida do relógio de desktop.",
+            "3. 開發者設定新增選項": "3. Nova configuração do desenvolvedor",
+            "新增「影片投影時可穿透點擊背景的 YouTube 嵌入網頁」選項。": "Adicionada a opção “Permitir clicar através da página incorporada do YouTube em segundo plano durante a projeção do vídeo”.",
+            "4. 介面透明度提升": "4. Transparência da interface aumentada",
+            "按鈕、面板、靈動島等玻璃元件整體調得更透明；分割畫面開啟時底部工具列也不再跟著縮放，維持原本大小。": "Botões, painéis, a Dynamic Island e outros elementos de vidro estão agora mais translúcidos no geral; a barra de ferramentas inferior não redimensiona mais com a tela dividida aberta, mantendo seu tamanho original.",
+            "5. 移除視窗縮放動畫": "5. Removida a animação de redimensionamento da janela",
+            "拿掉調整視窗大小時畫面會縮放一下的「呼吸感」特效，改為即時反應不延遲。": "Removido o efeito de “respiração” que acontecia ao redimensionar a janela — agora responde instantaneamente, sem atraso.",
             "1. 新增 App 圖示（包含多種格式）": "1. Ícones do app adicionados (vários formatos)",
             "補齊 favicon、Apple Touch Icon、PWA 安裝圖示等多種格式，桌面捷徑、分頁圖示、手機加入主畫面都會顯示正確的圖示。": "Adicionados favicon, Apple Touch Icon, ícones de instalação PWA e mais — o atalho na área de trabalho, a aba do navegador e “adicionar à tela inicial” no celular agora mostram o ícone correto.",
             "2. 點擊設定視窗以外區域可退出": "2. Clique fora das Configurações para fechar",
@@ -4461,7 +4654,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "每次開啟 AURA Studio，都會先看到一段簡約文字淡入與呼吸感光暈的開場畫面。": "Agora, toda vez que você abre o AURA Studio, é recebido por um título que surge suavemente com um brilho que pulsa como uma respiração.",
             "5. 新增 Gemini 對話助手": "5. Novo Assistente de chat Gemini",
             "擴充功能新增 AI 對話工具「Gemini 對話助手」，串接 Google Gemini AI Studio，可直接在分割畫面中提問、整理想法；安裝 App 視窗也新增「了解詳情」按鈕，可查看詳細安裝說明。": "Uma nova ferramenta de chat com IA, o «Assistente de chat Gemini», foi adicionada às Extensões, conectando-se ao Google Gemini AI Studio para que você possa tirar dúvidas e organizar suas ideias diretamente na visualização dividida; a janela de instalação do app também ganhou um botão «Saiba mais» com instruções de instalação detalhadas.",
-            "探索 v1.3.1.3 正式版，開始使用": "Conheça a v1.3.1.3, comece agora",
+            "探索 v1.3.2 正式版，開始使用": "Conheça a v1.3.2, comece agora",
         };
         const ptToZhMap = Object.fromEntries(Object.entries(zhToPtMap).map(([k,v]) => [v, k]));
 
@@ -4494,7 +4687,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 fsEnteredMsg: '已進入全螢幕', zenExitMsg: '已退出 Zen 模式', newVersionMsg: '發現新版本！點擊設定查看', offlineMsg: '已離線，部分功能可能受限', onlineMsg: '已恢復網路連線',
                 foldExpand: '展開控制按鈕', foldCollapse: '收合控制按鈕',
 				zenBanner: '已進入 Zen 沉浸模式（點擊螢幕任意處或按 ESC 可退出）',
-				getStarted: '探索 v1.3.1.3 正式版，開始使用',
+				getStarted: '探索 v1.3.2 正式版，開始使用',
             },
             'en': {
                 appTitle: 'AURA Studio - A Focus Timer.',
@@ -4521,7 +4714,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 fsEnteredMsg: 'Entered fullscreen', zenExitMsg: 'Exited Zen Mode', newVersionMsg: 'New version available — check Settings', offlineMsg: 'You are offline — some features may be limited', onlineMsg: 'Back online',
                 foldExpand: 'Expand Controls', foldCollapse: 'Collapse Controls',
 				zenBanner: 'Zen Mode On — tap anywhere or press ESC to exit',
-				getStarted: 'Explore v1.3.1.3 — Get Started',
+				getStarted: 'Explore v1.3.2 — Get Started',
             },
             'zh-CN': {
                 appTitle: 'AURA Studio - 一个专注时钟。',
@@ -4548,7 +4741,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 fsEnteredMsg: '已进入全萤幕', zenExitMsg: '已退出 Zen 模式', newVersionMsg: '发现新版本！点击设定查看', offlineMsg: '已离线，部分功能可能受限', onlineMsg: '已恢复网络连接',
                 foldExpand: '展开控制按钮', foldCollapse: '收起控制按钮',
 				zenBanner: '已进入 Zen 沉浸模式（点击屏幕任意处或按 ESC 可退出）',
-				getStarted: '探索 v1.3.1.3 正式版，开始使用',
+				getStarted: '探索 v1.3.2 正式版，开始使用',
             },
             'ja': {
                 appTitle: 'AURA Studio - フォーカスタイマー。',
@@ -4575,7 +4768,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 fsEnteredMsg: '全画面表示になりました', zenExitMsg: 'Zenモードを終了しました', newVersionMsg: '新しいバージョンがあります。設定を確認してください', offlineMsg: 'オフラインです。一部機能が制限される場合があります', onlineMsg: 'ネットワーク接続が復旧しました',
                 foldExpand: 'コントロールを展開', foldCollapse: 'コントロールを折りたたむ',
 				zenBanner: 'Zen没入モードに入りました（画面をタップまたはESCで終了）',
-				getStarted: 'v1.3.1.3 正式版を見る、使ってみる',
+				getStarted: 'v1.3.2 正式版を見る、使ってみる',
             },
             'ko': {
                 appTitle: 'AURA Studio - 집중을 위한 타이머.',
@@ -4602,7 +4795,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 fsEnteredMsg: '전체 화면으로 전환됨', zenExitMsg: 'Zen 모드를 종료했습니다', newVersionMsg: '새 버전이 있습니다! 설정에서 확인하세요', offlineMsg: '오프라인 상태입니다. 일부 기능이 제한될 수 있습니다', onlineMsg: '네트워크 연결이 복구되었습니다',
                 foldExpand: '컨트롤 펼치기', foldCollapse: '컨트롤 접기',
 				zenBanner: 'Zen 몰입 모드에 진입했습니다 (화면 아무 곳이나 탭하거나 ESC를 누르면 종료)',
-				getStarted: 'v1.3.1.3 정식 버전 살펴보기, 시작하기',
+				getStarted: 'v1.3.2 정식 버전 살펴보기, 시작하기',
             },
             'fr': {
                 appTitle: "AURA Studio - Une minuterie de concentration.",
@@ -4629,7 +4822,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 fsEnteredMsg: 'Plein écran activé', zenExitMsg: 'Mode Zen désactivé', newVersionMsg: 'Nouvelle version disponible — voir les paramètres', offlineMsg: 'Vous êtes hors ligne — certaines fonctions peuvent être limitées', onlineMsg: 'Connexion rétablie',
                 foldExpand: 'Déplier les commandes', foldCollapse: 'Replier les commandes',
 				zenBanner: "Mode Zen immersif activé (appuyez n'importe où à l'écran ou sur ÉCHAP pour quitter)",
-				getStarted: 'Découvrir la version v1.3.1.3, commencer',
+				getStarted: 'Découvrir la version v1.3.2, commencer',
             },
             'ru': {
                 appTitle: "AURA Studio - Таймер для концентрации.",
@@ -4656,7 +4849,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 fsEnteredMsg: 'Включён полноэкранный режим', zenExitMsg: 'Режим Zen выключен', newVersionMsg: 'Доступна новая версия — см. настройки', offlineMsg: 'Вы офлайн — некоторые функции могут быть ограничены', onlineMsg: 'Соединение восстановлено',
                 foldExpand: 'Развернуть элементы управления', foldCollapse: 'Свернуть элементы управления',
 				zenBanner: 'Включён режим Zen (нажмите в любом месте экрана или ESC, чтобы выйти)',
-				getStarted: 'Узнать о v1.3.1.3, начать работу',
+				getStarted: 'Узнать о v1.3.2, начать работу',
             },
             'es': {
                 appTitle: "AURA Studio - Un temporizador de concentración.",
@@ -4683,7 +4876,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 fsEnteredMsg: 'Pantalla completa activada', zenExitMsg: 'Modo Zen desactivado', newVersionMsg: 'Nueva versión disponible: revisa los ajustes', offlineMsg: 'Estás sin conexión; algunas funciones pueden estar limitadas', onlineMsg: 'Conexión restablecida',
                 foldExpand: 'Expandir controles', foldCollapse: 'Contraer controles',
 				zenBanner: 'Modo Zen activado (toca cualquier parte de la pantalla o pulsa ESC para salir)',
-				getStarted: 'Explora la versión v1.3.1.3, empieza ahora',
+				getStarted: 'Explora la versión v1.3.2, empieza ahora',
             },
             'hi': {
                 appTitle: "AURA Studio - एक फ़ोकस टाइमर।",
@@ -4710,7 +4903,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 fsEnteredMsg: 'फुलस्क्रीन चालू हुआ', zenExitMsg: 'Zen मोड बंद हुआ', newVersionMsg: 'नया वर्शन उपलब्ध है! सेटिंग्स देखें', offlineMsg: 'आप ऑफ़लाइन हैं, कुछ सुविधाएँ सीमित हो सकती हैं', onlineMsg: 'नेटवर्क कनेक्शन फिर से बहाल हुआ',
                 foldExpand: 'नियंत्रण विस्तृत करें', foldCollapse: 'नियंत्रण संक्षिप्त करें',
 				zenBanner: 'Zen इमर्सिव मोड चालू हो गया (बाहर निकलने के लिए स्क्रीन पर कहीं भी टैप करें या ESC दबाएँ)',
-				getStarted: 'v1.3.1.3 आधिकारिक संस्करण देखें, शुरू करें',
+				getStarted: 'v1.3.2 आधिकारिक संस्करण देखें, शुरू करें',
             },
             'pt': {
                 appTitle: "AURA Studio - Um cronômetro de foco.",
@@ -4737,7 +4930,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 fsEnteredMsg: 'Tela cheia ativada', zenExitMsg: 'Modo Zen desativado', newVersionMsg: 'Nova versão disponível — veja as configurações', offlineMsg: 'Você está offline — alguns recursos podem ficar limitados', onlineMsg: 'Conexão restabelecida',
                 foldExpand: 'Expandir controles', foldCollapse: 'Recolher controles',
 				zenBanner: 'Modo Zen ativado (toque em qualquer lugar da tela ou pressione ESC para sair)',
-				getStarted: 'Conheça a v1.3.1.3, comece agora',
+				getStarted: 'Conheça a v1.3.2, comece agora',
             }
         };
 
@@ -4942,7 +5135,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
 
         const STORAGE_KEY = 'aura_focus_studio_settings';
         const MEMO_STORAGE_KEY = 'aura_focus_studio_memo';
-        const WHATS_NEW_KEY = 'aura_whats_new_seen_v1_3_1_3';
+        const WHATS_NEW_KEY = 'aura_whats_new_seen_v1_3_2';
         const hadPriorVisit = (() => { try { return !!localStorage.getItem(STORAGE_KEY); } catch (e) { return false; } })();
         function hasSeenWhatsNew() { try { return localStorage.getItem(WHATS_NEW_KEY) === 'true'; } catch (e) { return true; } }
 
@@ -5142,7 +5335,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 const savedMemo = localStorage.getItem(MEMO_STORAGE_KEY), memoEl = document.getElementById('memoInput');
                 if (savedMemo !== null && memoEl) memoEl.value = savedMemo;
 
-                applyTheme(state.theme);
+                applyTheme(state.theme, true);
 
                 if (state.youtubeVideoId) loadYouTubeVideo(state.youtubeVideoId, false);
             } catch(e) { console.warn('UI sync warning:', e); }
@@ -5752,7 +5945,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             const time = Date.now() * 0.0006 * state.speed;
             const palette = themePalettes[state.theme] || themePalettes.night_library;
 
-            if (state.ytProjecting) {
+            if (state.ytProjecting || state.theme === 'custom_bg') {
                 ctx.clearRect(0, 0, width, height);
             } else {
                 const grad = ctx.createRadialGradient(width/2, height/2, 100, width/2, height/2, Math.max(width, height));
@@ -6602,7 +6795,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             document.getElementById(`${type}VolSlider`)?.addEventListener('input', e => { initAudioEngine(); state.volumes[type] = parseFloat(e.target.value); document.getElementById(`${type}VolVal`).textContent = `${Math.round(state.volumes[type] * 100)}%`; updateAudioVolumes(); saveSettings(); });
         });
 
-        function applyTheme(themeName) {
+        function applyThemeCore(themeName) {
             state.theme = themeName;
             const curPalette = themePalettes[themeName] || themePalettes.night_library;
 
@@ -6620,6 +6813,107 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             updateIosCardsActiveState();
             saveSettings();
         }
+
+        function applyTheme(themeName, isInitialLoad = false) {
+            if (themeName === 'custom_bg') {
+                selectCustomBgTheme(isInitialLoad);
+                return;
+            }
+            hideCustomBgMedia();
+            applyThemeCore(themeName);
+        }
+
+        /* ===== 自定背景（上傳圖片/影片當背景） ===== */
+        const CUSTOM_BG_DB = 'aura_custom_bg_db', CUSTOM_BG_STORE = 'files';
+        function openCustomBgDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(CUSTOM_BG_DB, 1);
+                req.onupgradeneeded = () => { req.result.createObjectStore(CUSTOM_BG_STORE); };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+        async function saveCustomBgFile(file) {
+            const db = await openCustomBgDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(CUSTOM_BG_STORE, 'readwrite');
+                tx.objectStore(CUSTOM_BG_STORE).put({ blob: file, type: file.type }, 'current');
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+        async function loadCustomBgFile() {
+            const db = await openCustomBgDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(CUSTOM_BG_STORE, 'readonly');
+                const req = tx.objectStore(CUSTOM_BG_STORE).get('current');
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        let customBgObjectUrl = null;
+        function showCustomBgMedia(blob, type) {
+            const layer = document.getElementById('customBgLayer');
+            const imgEl = document.getElementById('customBgImage');
+            const videoEl = document.getElementById('customBgVideo');
+            if (!layer || !imgEl || !videoEl) return;
+            if (customBgObjectUrl) { URL.revokeObjectURL(customBgObjectUrl); customBgObjectUrl = null; }
+            customBgObjectUrl = URL.createObjectURL(blob);
+            if (type && type.startsWith('video')) {
+                videoEl.src = customBgObjectUrl; videoEl.classList.remove('hidden'); videoEl.play().catch(() => {});
+                imgEl.classList.add('hidden'); imgEl.removeAttribute('src');
+            } else {
+                imgEl.src = customBgObjectUrl; imgEl.classList.remove('hidden');
+                videoEl.pause(); videoEl.removeAttribute('src'); videoEl.load(); videoEl.classList.add('hidden');
+            }
+            layer.classList.remove('hidden');
+            const thumbWrap = document.getElementById('customBgThumbWrap'), thumb = document.getElementById('customBgCardThumb');
+            if (thumb && type && !type.startsWith('video')) { thumb.src = customBgObjectUrl; thumbWrap?.classList.remove('hidden'); }
+        }
+        function hideCustomBgMedia() {
+            document.getElementById('customBgLayer')?.classList.add('hidden');
+            const videoEl = document.getElementById('customBgVideo');
+            if (videoEl) videoEl.pause();
+        }
+
+        async function selectCustomBgTheme(isInitialLoad = false) {
+            try {
+                const stored = await loadCustomBgFile();
+                if (!stored) {
+                    if (isInitialLoad) { applyThemeCore('night_library'); return; }
+                    document.getElementById('customBgFileInput')?.click();
+                    return;
+                }
+                showCustomBgMedia(stored.blob, stored.type);
+                applyThemeCore('custom_bg');
+            } catch (err) {
+                if (isInitialLoad) { applyThemeCore('night_library'); return; }
+                showIslandNotice('無法讀取自定背景，請重新上傳', 'fa-solid fa-triangle-exclamation text-amber-300 text-sm shrink-0');
+                document.getElementById('customBgFileInput')?.click();
+            }
+        }
+
+        document.getElementById('customBgFileInput')?.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            e.target.value = '';
+            if (!file) return;
+            if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+                showIslandNotice('請選擇圖片或影片檔案', 'fa-solid fa-triangle-exclamation text-amber-300 text-sm shrink-0');
+                return;
+            }
+            try {
+                await saveCustomBgFile(file);
+                showCustomBgMedia(file, file.type);
+                applyThemeCore('custom_bg');
+            } catch (err) {
+                showIslandNotice('上傳失敗，請再試一次', 'fa-solid fa-triangle-exclamation text-rose-300 text-sm shrink-0');
+            }
+        });
+        document.getElementById('customBgChangeBtn')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.getElementById('customBgFileInput')?.click();
+        });
 
         document.querySelectorAll('.theme-btn').forEach(btn => {
             btn.addEventListener('click', e => {
