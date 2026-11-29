@@ -60,7 +60,7 @@ canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display
     position: relative;
     backdrop-filter: blur(var(--lg-blur)) saturate(180%) brightness(var(--lg-bright));
     -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(180%) brightness(var(--lg-bright));
-    background: rgba(196, 201, 210, 0.35);
+    background: rgba(196, 201, 210, 0.2);
     border: none;
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.55),
@@ -70,7 +70,7 @@ canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display
     color: rgba(255, 255, 255, 0.92);
 }
 .lg-icon-btn:hover, .lg-pill-btn:hover {
-    background: rgba(205, 210, 218, 0.5);
+    background: rgba(205, 210, 218, 0.32);
     transform: translateY(-1px);
 }
 .lg-icon-btn:active, .lg-pill-btn:active {
@@ -181,7 +181,7 @@ canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display
 
 /* 輸入框 */
 .lg-input {
-    background: rgba(255, 255, 255, 0.08) !important;
+    background: rgba(255, 255, 255, 0.05) !important;
     backdrop-filter: blur(var(--lg-blur)) saturate(160%);
     -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(160%);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 8px rgba(255, 255, 255, 0.04);
@@ -194,7 +194,7 @@ canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display
     transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1), height 0.4s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, backdrop-filter 0.35s ease;
 }
 #islandPill.island-open {
-    background-color: rgba(0, 0, 0, 0.9);
+    background-color: rgba(0, 0, 0, 0.7);
     border-color: rgba(255, 255, 255, 0.1);
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     backdrop-filter: blur(24px);
@@ -225,7 +225,7 @@ canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display
 }
 .hud-element { transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
 .glass-panel {
-    background: rgba(28, 32, 44, 0.55);
+    background: rgba(28, 32, 44, 0.38);
     backdrop-filter: blur(28px) saturate(180%) brightness(var(--lg-bright));
     -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(var(--lg-bright));
     border: 1px solid rgba(255, 255, 255, 0.14);
@@ -265,20 +265,6 @@ body.low-performance .drawer-slide, body.low-performance .modal-slide-up, body.l
     pointer-events: auto;
     border: 0px solid rgba(255, 255, 255, 0);
     box-shadow: 0 0 0 rgba(0, 0, 0, 0);
-}
-
-#appStage.window-resize-press {
-    transform: scale(0.92) !important;
-    border-radius: 28px !important;
-    border: 1px solid rgba(255, 255, 255, 0.2) !important;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9) !important;
-}
-
-#appStage.window-resize-restore {
-    transform: scale(1.0) !important;
-    border-radius: 0px !important;
-    border: 0px solid rgba(255, 255, 255, 0) !important;
-    box-shadow: 0 0 0 rgba(0, 0, 0, 0) !important;
 }
 
 /* ── Android Multi-window / Edge Split View 過渡動畫 ── */
@@ -351,11 +337,7 @@ body.split-dragging #geminiIframe { pointer-events: none; }
 body.split-dragging #appStage,
 body.split-dragging #winClockSplitPane { transition: none !important; }
 
-/* #appStage：分割畫面時寬度平滑縮至左半邊 */
-#appStage {
-    transition: width 0.46s cubic-bezier(0.2, 0, 0, 1);
-    will-change: width;
-}
+
 
 /* 左半展開定格 */
 body.split-view-active #appStage {
@@ -378,12 +360,6 @@ body.split-view-active #clockContainer {
 body.split-view-active #clockScaleWrapper {
     transform: scale(0.85);
     transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1);
-}
-body.split-view-active #bottomHud {
-    max-width: 92% !important;
-    padding-left: 0.5rem !important;
-    padding-right: 0.5rem !important;
-    bottom: 12px !important;
 }
 body.split-view-active #topHud {
     padding: 0.75rem 1rem !important;
@@ -746,6 +722,9 @@ body.theme-is-light #timeDisplay {
 body.theme-is-light #dateDisplay {
     color: #0369a1 !important;
 }
+body.zen-mode-active #pomoStatusBadge {
+    display: none !important;
+}
 body.theme-is-light #pomoStatusBadge {
     background-color: rgba(14, 165, 233, 0.18) !important;
     border-color: rgba(14, 165, 233, 0.35) !important;
@@ -1049,6 +1028,12 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
 
         <div id="ytBgProjection" class="fixed inset-0 z-[1] hidden pointer-events-none">
             <div id="ytBgIframeHost" class="w-full h-full"></div>
+            <div class="absolute inset-0 bg-black/15 pointer-events-none"></div>
+        </div>
+
+        <div id="customBgLayer" class="fixed inset-0 z-[1] hidden pointer-events-none">
+            <img id="customBgImage" class="w-full h-full object-cover hidden" alt="">
+            <video id="customBgVideo" class="w-full h-full object-cover hidden" autoplay loop muted playsinline></video>
             <div class="absolute inset-0 bg-black/15"></div>
         </div>
 
@@ -1166,7 +1151,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
         </div>
 
         <div id="persistentIslandStack" class="fixed top-3 left-1/2 z-[24] flex flex-col items-center gap-2 pointer-events-none">
-            <div id="ytProjectionWidget" class="hidden hud-element pointer-events-auto bg-black/90 backdrop-blur-xl rounded-full px-3 border border-white/10 shadow-2xl flex items-center space-x-1.5" style="height:38px;">
+            <div id="ytProjectionWidget" class="hidden hud-element pointer-events-auto bg-black/70 backdrop-blur-xl rounded-full px-3 border border-white/10 shadow-2xl flex items-center space-x-1.5" style="height:38px;">
                 <i class="fa-brands fa-youtube text-red-500 text-sm ml-0.5 mr-0.5"></i>
                 <button id="ytBgRewindBtn" class="lg-icon-btn tooltip" style="width:32px;height:32px;" title="倒退 10 秒"><i class="fa-solid fa-rotate-left text-xs"></i><span class="tooltip-text">倒退 10 秒</span></button>
                 <button id="ytBgPlayPauseBtn" class="w-9 h-9 flex items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-md"><i id="ytBgPlayPauseIcon" class="fa-solid fa-pause text-xs"></i></button>
@@ -1183,7 +1168,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 <div class="h-5 w-[1px] bg-white/15 mx-0.5"></div>
                 <button id="ytCastToggleBtn" class="lg-icon-btn tooltip" style="width:32px;height:32px;" title="投影到背景"><i id="ytCastToggleIcon" class="fa-solid fa-tv text-xs"></i><span id="ytCastToggleTooltip" class="tooltip-text">投影到背景</span></button>
             </div>
-            <div id="quoteIslandWidget" class="hidden hud-element pointer-events-auto bg-black/90 backdrop-blur-xl rounded-full px-4 border border-white/10 shadow-2xl flex items-center space-x-2 max-w-[90vw]" style="height:38px;">
+            <div id="quoteIslandWidget" class="hidden hud-element pointer-events-auto bg-black/70 backdrop-blur-xl rounded-full px-4 border border-white/10 shadow-2xl flex items-center space-x-2 max-w-[90vw]" style="height:38px;">
                 <i class="fa-solid fa-feather-pointed text-purple-300 text-xs shrink-0"></i>
                 <span id="quoteIslandText" class="font-serif italic text-white/85 text-xs truncate">「專注於眼前的小事，平靜是進入高效流道的鑰匙。」</span>
             </div>
@@ -1420,6 +1405,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                         <div class="space-y-4">
                             <div class="flex items-center justify-between"><span class="text-white/80">允許選取文字</span><input type="checkbox" id="allowTextSelectToggle" class="sr-only lg-switch-input"><label for="allowTextSelectToggle" class="lg-switch"><span class="lg-switch-thumb"></span></label></div>
                             <div class="flex items-center justify-between"><span class="text-white/80">顯示即時 FPS 影格率</span><input type="checkbox" id="showFpsToggle" class="sr-only lg-switch-input"><label for="showFpsToggle" class="lg-switch"><span class="lg-switch-thumb"></span></label></div>
+                            <div class="flex items-center justify-between"><span class="text-white/80">影片投影時可穿透點擊背景的 YouTube 嵌入網頁</span><input type="checkbox" id="ytBgClickThroughToggle" class="sr-only lg-switch-input"><label for="ytBgClickThroughToggle" class="lg-switch"><span class="lg-switch-thumb"></span></label></div>
                         </div>
                     </div>
                     <div id="tab-clock" class="settings-tab-content space-y-6 text-xs hidden">
@@ -1740,6 +1726,28 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                     <button class="card-select-badge bg-violet-500 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-full shadow-lg transition hover:scale-105">套用主題</button>
                 </div>
             </div>
+
+            <!-- 自定背景（上傳圖片或影片） -->
+            <div data-ios-theme="custom_bg" class="ios-adjacent-card ios-theme-card shrink-0 snap-center bg-black/80 p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between ios-card-shadow cursor-pointer border-2 border-dashed border-white/25">
+                <canvas class="card-bg-canvas"></canvas>
+                <div id="customBgThumbWrap" class="absolute inset-0 hidden"><img id="customBgCardThumb" class="w-full h-full object-cover opacity-70" alt=""></div>
+                <div class="flex justify-between items-center text-white/90 text-xs sm:text-sm font-semibold z-10">
+                    <span class="flex items-center"><i class="fa-solid fa-image mr-2 text-emerald-300"></i>自定背景</span>
+                    <span class="active-badge hidden text-[10px] sm:text-xs bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">使用中</span>
+                </div>
+                <div class="z-10 flex flex-col items-center justify-center my-auto space-y-2 text-center">
+                    <i class="fa-solid fa-cloud-arrow-up text-3xl sm:text-4xl text-white/50"></i>
+                    <div class="card-date-display font-mono text-[10px] sm:text-xs text-white/50 uppercase tracking-wider">圖片 / 影片</div>
+                </div>
+                <div class="z-10 flex flex-col items-center space-y-2 mt-auto">
+                    <div class="text-[11px] sm:text-xs text-white/60 text-center font-serif italic">上傳專屬於你的背景</div>
+                    <div class="flex items-center space-x-2">
+                        <button id="customBgChangeBtn" class="bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm px-4 py-2 rounded-full shadow-lg transition hover:scale-105">更換檔案</button>
+                        <button class="card-select-badge bg-emerald-500 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-full shadow-lg transition hover:scale-105">套用主題</button>
+                    </div>
+                </div>
+            </div>
+            <input id="customBgFileInput" type="file" accept="image/*,video/*" class="hidden">
         </div>
 
         <div id="iosBottomFooter" class="flex items-center justify-center transition-transform duration-500 transform translate-y-8 opacity-0 z-50">
@@ -1875,6 +1883,13 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "熔岩赤焰": "Molten Ember",
             "灼熱赤紅，燃燒鬥志": "Burning red, fuel your drive",
             "薰衣草暮色": "Lavender Dusk",
+            "自定背景": "Custom Background",
+            "圖片 / 影片": "Image / Video",
+            "上傳專屬於你的背景": "Upload your own background",
+            "更換檔案": "Change File",
+            "請選擇圖片或影片檔案": "Please select an image or video file",
+            "上傳失敗，請再試一次": "Upload failed, please try again",
+            "無法讀取自定背景，請重新上傳": "Could not load the custom background — please upload again",
             "紫霧迷離，夢境輕盈": "Violet haze, weightless dreams",
             "使用中": "Active",
             "套用主題": "Apply Theme",
@@ -1992,6 +2007,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "快捷鍵指南": "Keyboard Shortcuts",
             "意見反應與功能建議": "Feedback & Feature Requests",
             "開發者設定": "Developer Settings",
+            "影片投影時可穿透點擊背景的 YouTube 嵌入網頁": "Allow click-through to the background YouTube embed while projecting video",
             "允許選取文字": "Allow Text Selection",
             "媒體控制": "Media Controls",
             "關閉媒體（停用系統媒體控制整合）": "Disable Media (turn off system media integration)",
@@ -2169,6 +2185,13 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "熔岩赤焰": "熔岩赤焰",
             "灼熱赤紅，燃燒鬥志": "灼热赤红，燃烧斗志",
             "薰衣草暮色": "薰衣草暮色",
+            "自定背景": "自定背景",
+            "圖片 / 影片": "图片 / 影片",
+            "上傳專屬於你的背景": "上传专属于你的背景",
+            "更換檔案": "更换文件",
+            "請選擇圖片或影片檔案": "请选择图片或影片文件",
+            "上傳失敗，請再試一次": "上传失败，请再试一次",
+            "無法讀取自定背景，請重新上傳": "无法读取自定背景，请重新上传",
             "紫霧迷離，夢境輕盈": "紫雾迷离，梦境轻盈",
             "使用中": "使用中",
             "套用主題": "套用主题",
@@ -2286,6 +2309,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "快捷鍵指南": "快捷键指南",
             "意見反應與功能建議": "意见反馈与功能建议",
             "開發者設定": "开发者设定",
+            "影片投影時可穿透點擊背景的 YouTube 嵌入網頁": "允许视频投影时穿透点击背景的 YouTube 嵌入网页",
             "允許選取文字": "允许选取文字",
             "媒體控制": "媒体控制",
             "關閉媒體（停用系統媒體控制整合）": "关闭媒体（停用系统媒体控制整合）",
@@ -2463,6 +2487,13 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "熔岩赤焰": "溶岩の残り火",
             "灼熱赤紅，燃燒鬥志": "燃え盛る赤、闘志を燃やす",
             "薰衣草暮色": "ラベンダーの黄昏",
+            "自定背景": "カスタム背景",
+            "圖片 / 影片": "画像 / 動画",
+            "上傳專屬於你的背景": "自分だけの背景をアップロード",
+            "更換檔案": "ファイルを変更",
+            "請選擇圖片或影片檔案": "画像または動画ファイルを選択してください",
+            "上傳失敗，請再試一次": "アップロードに失敗しました。もう一度お試しください",
+            "無法讀取自定背景，請重新上傳": "カスタム背景を読み込めません。再アップロードしてください",
             "紫霧迷離，夢境輕盈": "紫の霧、軽やかな夢心地",
             "使用中": "使用中",
             "套用主題": "テーマを適用",
@@ -2580,6 +2611,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "快捷鍵指南": "キーボードショートカット",
             "意見反應與功能建議": "フィードバックと機能リクエスト",
             "開發者設定": "開発者設定",
+            "影片投影時可穿透點擊背景的 YouTube 嵌入網頁": "動画をプロジェクションしている間、背景のYouTube埋め込みページをクリックで透過できるようにする",
             "允許選取文字": "テキスト選択を許可",
             "媒體控制": "メディアコントロール",
             "關閉媒體（停用系統媒體控制整合）": "メディアを無効化（システムのメディア連携をオフ）",
@@ -2757,6 +2789,13 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "熔岩赤焰": "용암의 불씨",
             "灼熱赤紅，燃燒鬥志": "타오르는 붉음, 불타는 의지",
             "薰衣草暮色": "라벤더 황혼",
+            "自定背景": "사용자 지정 배경",
+            "圖片 / 影片": "이미지 / 동영상",
+            "上傳專屬於你的背景": "나만의 배경을 업로드하세요",
+            "更換檔案": "파일 변경",
+            "請選擇圖片或影片檔案": "이미지 또는 동영상 파일을 선택하세요",
+            "上傳失敗，請再試一次": "업로드에 실패했습니다. 다시 시도해 주세요",
+            "無法讀取自定背景，請重新上傳": "사용자 지정 배경을 불러올 수 없습니다. 다시 업로드해 주세요",
             "紫霧迷離，夢境輕盈": "보랏빛 안개, 가벼운 꿈결",
             "使用中": "사용 중",
             "套用主題": "테마 적용",
@@ -2874,6 +2913,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "快捷鍵指南": "단축키 안내",
             "意見反應與功能建議": "피드백 및 기능 제안",
             "開發者設定": "개발자 설정",
+            "影片投影時可穿透點擊背景的 YouTube 嵌入網頁": "동영상 투사 중 배경의 YouTube 삽입 페이지를 클릭으로 통과할 수 있게 함",
             "允許選取文字": "텍스트 선택 허용",
             "媒體控制": "미디어 제어",
             "關閉媒體（停用系統媒體控制整合）": "미디어 비활성화(시스템 미디어 연동 끄기)",
@@ -3051,6 +3091,13 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "熔岩赤焰": "Braise ardente",
             "灼熱赤紅，燃燒鬥志": "Rouge incandescent, attise ta détermination",
             "薰衣草暮色": "Crépuscule de lavande",
+            "自定背景": "Arrière-plan personnalisé",
+            "圖片 / 影片": "Image / Vidéo",
+            "上傳專屬於你的背景": "Importez votre propre arrière-plan",
+            "更換檔案": "Changer de fichier",
+            "請選擇圖片或影片檔案": "Veuillez sélectionner un fichier image ou vidéo",
+            "上傳失敗，請再試一次": "Échec de l'import, veuillez réessayer",
+            "無法讀取自定背景，請重新上傳": "Impossible de charger l'arrière-plan personnalisé — veuillez le réimporter",
             "紫霧迷離，夢境輕盈": "Brume violette, rêves en apesanteur",
             "使用中": "Actif",
             "套用主題": "Appliquer le thème",
@@ -3168,6 +3215,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "快捷鍵指南": "Guide des raccourcis clavier",
             "意見反應與功能建議": "Retour et suggestions de fonctionnalités",
             "開發者設定": "Paramètres développeur",
+            "影片投影時可穿透點擊背景的 YouTube 嵌入網頁": "Autoriser le clic à travers la page YouTube intégrée en arrière-plan pendant la projection vidéo",
             "允許選取文字": "Autoriser la sélection de texte",
             "媒體控制": "Contrôles multimédias",
             "關閉媒體（停用系統媒體控制整合）": "Désactiver les médias (désactive l'intégration média système)",
@@ -3345,6 +3393,13 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "熔岩赤焰": "Тлеющая лава",
             "灼熱赤紅，燃燒鬥志": "Пылающий багрянец, разжигающий решимость",
             "薰衣草暮色": "Лавандовые сумерки",
+            "自定背景": "Свой фон",
+            "圖片 / 影片": "Изображение / Видео",
+            "上傳專屬於你的背景": "Загрузите собственный фон",
+            "更換檔案": "Сменить файл",
+            "請選擇圖片或影片檔案": "Пожалуйста, выберите файл изображения или видео",
+            "上傳失敗，請再試一次": "Загрузка не удалась, попробуйте снова",
+            "無法讀取自定背景，請重新上傳": "Не удалось загрузить свой фон — загрузите его снова",
             "紫霧迷離，夢境輕盈": "Фиолетовая дымка, невесомые грёзы",
             "使用中": "Активна",
             "套用主題": "Применить тему",
@@ -3462,6 +3517,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "快捷鍵指南": "Руководство по горячим клавишам",
             "意見反應與功能建議": "Отзывы и предложения функций",
             "開發者設定": "Настройки разработчика",
+            "影片投影時可穿透點擊背景的 YouTube 嵌入網頁": "Разрешить клики сквозь встроенную страницу YouTube на фоне во время проекции видео",
             "允許選取文字": "Разрешить выделение текста",
             "媒體控制": "Управление медиа",
             "關閉媒體（停用系統媒體控制整合）": "Отключить медиа (выключить системную интеграцию медиа)",
@@ -3639,6 +3695,13 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "熔岩赤焰": "Brasa ardiente",
             "灼熱赤紅，燃燒鬥志": "Rojo incandescente, aviva tu determinación",
             "薰衣草暮色": "Crepúsculo de lavanda",
+            "自定背景": "Fondo personalizado",
+            "圖片 / 影片": "Imagen / Video",
+            "上傳專屬於你的背景": "Sube tu propio fondo",
+            "更換檔案": "Cambiar archivo",
+            "請選擇圖片或影片檔案": "Selecciona un archivo de imagen o video",
+            "上傳失敗，請再試一次": "Error al subir, inténtalo de nuevo",
+            "無法讀取自定背景，請重新上傳": "No se pudo cargar el fondo personalizado; súbelo de nuevo",
             "紫霧迷離，夢境輕盈": "Bruma violeta, sueños ingrávidos",
             "使用中": "Activo",
             "套用主題": "Aplicar tema",
@@ -3756,6 +3819,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "快捷鍵指南": "Guía de atajos de teclado",
             "意見反應與功能建議": "Comentarios y sugerencias de funciones",
             "開發者設定": "Ajustes de desarrollador",
+            "影片投影時可穿透點擊背景的 YouTube 嵌入網頁": "Permitir hacer clic a través de la página de YouTube incrustada de fondo durante la proyección de video",
             "允許選取文字": "Permitir selección de texto",
             "媒體控制": "Controles de medios",
             "關閉媒體（停用系統媒體控制整合）": "Desactivar medios (desactiva la integración multimedia del sistema)",
@@ -3933,6 +3997,13 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "熔岩赤焰": "सुलगता अंगारा",
             "灼熱赤紅，燃燒鬥志": "धधकता लाल, जज़्बे को सुलगाए",
             "薰衣草暮色": "लैवेंडर की सांझ",
+            "自定背景": "कस्टम बैकग्राउंड",
+            "圖片 / 影片": "इमेज / वीडियो",
+            "上傳專屬於你的背景": "अपनी खुद की बैकग्राउंड अपलोड करें",
+            "更換檔案": "फ़ाइल बदलें",
+            "請選擇圖片或影片檔案": "कृपया इमेज या वीडियो फ़ाइल चुनें",
+            "上傳失敗，請再試一次": "अपलोड विफल रहा, कृपया फिर से कोशिश करें",
+            "無法讀取自定背景，請重新上傳": "कस्टम बैकग्राउंड लोड नहीं हो सका, कृपया फिर से अपलोड करें",
             "紫霧迷離，夢境輕盈": "बैंगनी धुंध, हल्के सपने",
             "使用中": "सक्रिय",
             "套用主題": "थीम लागू करें",
@@ -4050,6 +4121,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "快捷鍵指南": "कीबोर्ड शॉर्टकट गाइड",
             "意見反應與功能建議": "फ़ीडबैक और फ़ीचर सुझाव",
             "開發者設定": "डेवलपर सेटिंग्स",
+            "影片投影時可穿透點擊背景的 YouTube 嵌入網頁": "वीडियो प्रोजेक्शन के दौरान बैकग्राउंड के YouTube एम्बेड पेज पर क्लिक करके पार जाने की अनुमति दें",
             "允許選取文字": "टेक्स्ट चयन की अनुमति दें",
             "媒體控制": "मीडिया नियंत्रण",
             "關閉媒體（停用系統媒體控制整合）": "मीडिया बंद करें (सिस्टम मीडिया एकीकरण बंद करें)",
@@ -4227,6 +4299,13 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "熔岩赤焰": "Brasa em chamas",
             "灼熱赤紅，燃燒鬥志": "Vermelho incandescente, acenda sua determinação",
             "薰衣草暮色": "Crepúsculo de lavanda",
+            "自定背景": "Plano de fundo personalizado",
+            "圖片 / 影片": "Imagem / Vídeo",
+            "上傳專屬於你的背景": "Envie seu próprio plano de fundo",
+            "更換檔案": "Trocar arquivo",
+            "請選擇圖片或影片檔案": "Selecione um arquivo de imagem ou vídeo",
+            "上傳失敗，請再試一次": "Falha no envio, tente novamente",
+            "無法讀取自定背景，請重新上傳": "Não foi possível carregar o plano de fundo personalizado; envie novamente",
             "紫霧迷離，夢境輕盈": "Névoa violeta, sonhos leves",
             "使用中": "Ativo",
             "套用主題": "Aplicar tema",
@@ -4344,6 +4423,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "快捷鍵指南": "Guia de atalhos de teclado",
             "意見反應與功能建議": "Feedback e sugestões de recursos",
             "開發者設定": "Configurações do desenvolvedor",
+            "影片投影時可穿透點擊背景的 YouTube 嵌入網頁": "Permitir clicar através da página incorporada do YouTube em segundo plano durante a projeção do vídeo",
             "允許選取文字": "Permitir seleção de texto",
             "媒體控制": "Controles de mídia",
             "關閉媒體（停用系統媒體控制整合）": "Desativar mídia (desativa a integração de mídia do sistema)",
@@ -4961,7 +5041,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             lowPerformance: false, thunderEnabled: false, autoHideUI: false, glassInteraction: false, showFps: false,
             speed: 1.0, density: 1.0, windAngle: -2.5, clock24h: true, showSeconds: true, showQuote: false, autoPomo: false, soundChime: true,
             customQuoteText: "", clockFont: 'sans', clockScale: 1.0, ringStyle: 'simple', theme: 'night_library', youtubeVideoId: '', ytProjecting: false,
-            allowTextSelect: false, disableMediaSession: false, ytVolume: 100,
+            allowTextSelect: false, disableMediaSession: false, ytVolume: 100, ytBgClickThrough: false,
             pomoMode: 'work', pomoRunning: false, pomoSecondsLeft: 25 * 60, pomoTotalSeconds: 25 * 60, pomoInterval: null,
             masterAudioOn: false, volumes: { rain: 0.7, alpha: 0.3, fire: 0.2, chime: 0.4 }, tasks: [{ id: 1, text: '範例事項', done: false }],
             pipWindow: null, isPipActive: false
@@ -5108,6 +5188,8 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 const autoPomoToggle = document.getElementById('autoPomoToggle'); if (autoPomoToggle) autoPomoToggle.checked = state.autoPomo;
                 const soundChimeToggle = document.getElementById('soundChimeToggle'); if (soundChimeToggle) soundChimeToggle.checked = state.soundChime;
                 const allowTextSelectToggle = document.getElementById('allowTextSelectToggle'); if (allowTextSelectToggle) allowTextSelectToggle.checked = state.allowTextSelect;
+                const ytBgClickThroughToggle = document.getElementById('ytBgClickThroughToggle'); if (ytBgClickThroughToggle) ytBgClickThroughToggle.checked = state.ytBgClickThrough;
+                document.getElementById('ytBgProjection')?.classList.toggle('pointer-events-none', !state.ytBgClickThrough);
                 document.body.classList.toggle('allow-text-select', !!state.allowTextSelect);
                 const ytWidgetVolumeSlider = document.getElementById('ytWidgetVolumeSlider'); if (ytWidgetVolumeSlider) ytWidgetVolumeSlider.value = (typeof state.ytVolume === 'number') ? state.ytVolume : 100;
                 const ytWidgetVolumeVal = document.getElementById('ytWidgetVolumeVal'); if (ytWidgetVolumeVal) ytWidgetVolumeVal.textContent = `${(typeof state.ytVolume === 'number') ? state.ytVolume : 100}%`;
@@ -5151,7 +5233,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 const savedMemo = localStorage.getItem(MEMO_STORAGE_KEY), memoEl = document.getElementById('memoInput');
                 if (savedMemo !== null && memoEl) memoEl.value = savedMemo;
 
-                applyTheme(state.theme);
+                applyTheme(state.theme, true);
 
                 if (state.youtubeVideoId) loadYouTubeVideo(state.youtubeVideoId, false);
             } catch(e) { console.warn('UI sync warning:', e); }
@@ -5159,7 +5241,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
 
         function saveSettings() {
             try {
-                const dataToSave = { lowPerformance: state.lowPerformance, thunderEnabled: state.thunderEnabled, autoHideUI: state.autoHideUI, glassInteraction: state.glassInteraction, showFps: state.showFps, speed: state.speed, density: state.density, clock24h: state.clock24h, showSeconds: state.showSeconds, showQuote: state.showQuote, autoPomo: state.autoPomo, soundChime: state.soundChime, customQuoteText: state.customQuoteText, clockFont: state.clockFont, clockScale: state.clockScale, ringStyle: state.ringStyle, theme: state.theme, masterAudioOn: state.masterAudioOn, volumes: state.volumes, tasks: state.tasks, youtubeVideoId: state.youtubeVideoId, lang: currentLang, allowTextSelect: state.allowTextSelect, disableMediaSession: state.disableMediaSession, ytVolume: state.ytVolume };
+                const dataToSave = { lowPerformance: state.lowPerformance, thunderEnabled: state.thunderEnabled, autoHideUI: state.autoHideUI, glassInteraction: state.glassInteraction, showFps: state.showFps, speed: state.speed, density: state.density, clock24h: state.clock24h, showSeconds: state.showSeconds, showQuote: state.showQuote, autoPomo: state.autoPomo, soundChime: state.soundChime, customQuoteText: state.customQuoteText, clockFont: state.clockFont, clockScale: state.clockScale, ringStyle: state.ringStyle, theme: state.theme, masterAudioOn: state.masterAudioOn, volumes: state.volumes, tasks: state.tasks, youtubeVideoId: state.youtubeVideoId, lang: currentLang, allowTextSelect: state.allowTextSelect, disableMediaSession: state.disableMediaSession, ytVolume: state.ytVolume, ytBgClickThrough: state.ytBgClickThrough };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
                 const memoEl = document.getElementById('memoInput');
                 if (memoEl) localStorage.setItem(MEMO_STORAGE_KEY, memoEl.value);
@@ -5481,52 +5563,13 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
         const canvas = document.getElementById('mainCanvas'), ctx = canvas.getContext('2d');
         let width = canvas.width = window.innerWidth, height = canvas.height = window.innerHeight;
         
-        let lastWidth = window.innerWidth, lastHeight = window.innerHeight;
-        let lastAspect = window.innerWidth / window.innerHeight;
-        let resizePulseTimer = null, resizeEndTimer = null, resizeRainTimer = null;
-        let isPageLoaded = false;
 
-        function triggerResizePulse() {
-            if (!isPageLoaded || state.lowPerformance) return;
-            if (typeof isEditModeActive !== 'undefined' && isEditModeActive) return;
-            if (typeof isSplitTransitioning !== 'undefined' && isSplitTransitioning) return;
-            if (document.body.classList.contains('split-view-active') || document.body.classList.contains('split-closing')) return;
-
-            const appStage = document.getElementById('appStage');
-            if (!appStage) return;
-
-            appStage.classList.add('window-resize-press');
-            appStage.classList.remove('window-resize-restore');
-
-            clearTimeout(resizePulseTimer);
-            clearTimeout(resizeEndTimer);
-
-            resizePulseTimer = setTimeout(() => {
-                appStage.classList.remove('window-resize-press');
-                appStage.classList.add('window-resize-restore');
-
-                resizeEndTimer = setTimeout(() => {
-                    appStage.classList.remove('window-resize-restore');
-                }, 1000);
-            }, 1000);
-        }
+        let resizeRainTimer = null;
 
         window.addEventListener('resize', () => {
             width = canvas.width = canvas.parentElement ? canvas.parentElement.clientWidth : window.innerWidth;
             height = canvas.height = canvas.parentElement ? canvas.parentElement.clientHeight : window.innerHeight;
             clearTimeout(resizeRainTimer); resizeRainTimer = setTimeout(initRain, 200);
-
-            const currentAspect = window.innerWidth / window.innerHeight;
-            const widthDiff = Math.abs(window.innerWidth - lastWidth);
-            const heightDiff = Math.abs(window.innerHeight - lastHeight);
-            const aspectDiff = Math.abs(currentAspect - lastAspect);
-
-            if (widthDiff > 6 || heightDiff > 6 || aspectDiff > 0.005) {
-                triggerResizePulse();
-                lastWidth = window.innerWidth;
-                lastHeight = window.innerHeight;
-                lastAspect = currentAspect;
-            }
         });
 
         let audioCtx = null, audioNodes = { rainSource: null, rainGain: null, alphaOscL: null, alphaOscR: null, alphaGain: null, fireSource: null, fireGain: null };
@@ -5800,7 +5843,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             const time = Date.now() * 0.0006 * state.speed;
             const palette = themePalettes[state.theme] || themePalettes.night_library;
 
-            if (state.ytProjecting) {
+            if (state.ytProjecting || state.theme === 'custom_bg') {
                 ctx.clearRect(0, 0, width, height);
             } else {
                 const grad = ctx.createRadialGradient(width/2, height/2, 100, width/2, height/2, Math.max(width, height));
@@ -5926,7 +5969,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
         function updateClock() {
             const now = new Date(); let h = now.getHours(); if (!state.clock24h) h = h % 12 || 12;
             const hStr = String(h).padStart(2, '0'), mStr = String(now.getMinutes()).padStart(2, '0'), sStr = String(now.getSeconds()).padStart(2, '0');
-            const timeStr = state.showSeconds ? `${hStr}:${mStr}:${sStr}` : `${hStr}:${mStr}`;
+            const timeStr = (state.showSeconds && !isZenMode) ? `${hStr}:${mStr}:${sStr}` : `${hStr}:${mStr}`;
             const timeEl = getClockEl('timeDisplay'); if (timeEl) timeEl.textContent = timeStr;
             const dateStr = formatDate(now);
             const dateEl = getClockEl('dateDisplay'); if (dateEl) dateEl.textContent = dateStr;
@@ -6650,7 +6693,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             document.getElementById(`${type}VolSlider`)?.addEventListener('input', e => { initAudioEngine(); state.volumes[type] = parseFloat(e.target.value); document.getElementById(`${type}VolVal`).textContent = `${Math.round(state.volumes[type] * 100)}%`; updateAudioVolumes(); saveSettings(); });
         });
 
-        function applyTheme(themeName) {
+        function applyThemeCore(themeName) {
             state.theme = themeName;
             const curPalette = themePalettes[themeName] || themePalettes.night_library;
 
@@ -6668,6 +6711,107 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             updateIosCardsActiveState();
             saveSettings();
         }
+
+        function applyTheme(themeName, isInitialLoad = false) {
+            if (themeName === 'custom_bg') {
+                selectCustomBgTheme(isInitialLoad);
+                return;
+            }
+            hideCustomBgMedia();
+            applyThemeCore(themeName);
+        }
+
+        /* ===== 自定背景（上傳圖片/影片當背景） ===== */
+        const CUSTOM_BG_DB = 'aura_custom_bg_db', CUSTOM_BG_STORE = 'files';
+        function openCustomBgDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(CUSTOM_BG_DB, 1);
+                req.onupgradeneeded = () => { req.result.createObjectStore(CUSTOM_BG_STORE); };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+        async function saveCustomBgFile(file) {
+            const db = await openCustomBgDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(CUSTOM_BG_STORE, 'readwrite');
+                tx.objectStore(CUSTOM_BG_STORE).put({ blob: file, type: file.type }, 'current');
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+        async function loadCustomBgFile() {
+            const db = await openCustomBgDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(CUSTOM_BG_STORE, 'readonly');
+                const req = tx.objectStore(CUSTOM_BG_STORE).get('current');
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        let customBgObjectUrl = null;
+        function showCustomBgMedia(blob, type) {
+            const layer = document.getElementById('customBgLayer');
+            const imgEl = document.getElementById('customBgImage');
+            const videoEl = document.getElementById('customBgVideo');
+            if (!layer || !imgEl || !videoEl) return;
+            if (customBgObjectUrl) { URL.revokeObjectURL(customBgObjectUrl); customBgObjectUrl = null; }
+            customBgObjectUrl = URL.createObjectURL(blob);
+            if (type && type.startsWith('video')) {
+                videoEl.src = customBgObjectUrl; videoEl.classList.remove('hidden'); videoEl.play().catch(() => {});
+                imgEl.classList.add('hidden'); imgEl.removeAttribute('src');
+            } else {
+                imgEl.src = customBgObjectUrl; imgEl.classList.remove('hidden');
+                videoEl.pause(); videoEl.removeAttribute('src'); videoEl.load(); videoEl.classList.add('hidden');
+            }
+            layer.classList.remove('hidden');
+            const thumbWrap = document.getElementById('customBgThumbWrap'), thumb = document.getElementById('customBgCardThumb');
+            if (thumb && type && !type.startsWith('video')) { thumb.src = customBgObjectUrl; thumbWrap?.classList.remove('hidden'); }
+        }
+        function hideCustomBgMedia() {
+            document.getElementById('customBgLayer')?.classList.add('hidden');
+            const videoEl = document.getElementById('customBgVideo');
+            if (videoEl) videoEl.pause();
+        }
+
+        async function selectCustomBgTheme(isInitialLoad = false) {
+            try {
+                const stored = await loadCustomBgFile();
+                if (!stored) {
+                    if (isInitialLoad) { applyThemeCore('night_library'); return; }
+                    document.getElementById('customBgFileInput')?.click();
+                    return;
+                }
+                showCustomBgMedia(stored.blob, stored.type);
+                applyThemeCore('custom_bg');
+            } catch (err) {
+                if (isInitialLoad) { applyThemeCore('night_library'); return; }
+                showIslandNotice('無法讀取自定背景，請重新上傳', 'fa-solid fa-triangle-exclamation text-amber-300 text-sm shrink-0');
+                document.getElementById('customBgFileInput')?.click();
+            }
+        }
+
+        document.getElementById('customBgFileInput')?.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            e.target.value = '';
+            if (!file) return;
+            if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+                showIslandNotice('請選擇圖片或影片檔案', 'fa-solid fa-triangle-exclamation text-amber-300 text-sm shrink-0');
+                return;
+            }
+            try {
+                await saveCustomBgFile(file);
+                showCustomBgMedia(file, file.type);
+                applyThemeCore('custom_bg');
+            } catch (err) {
+                showIslandNotice('上傳失敗，請再試一次', 'fa-solid fa-triangle-exclamation text-rose-300 text-sm shrink-0');
+            }
+        });
+        document.getElementById('customBgChangeBtn')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.getElementById('customBgFileInput')?.click();
+        });
 
         document.querySelectorAll('.theme-btn').forEach(btn => {
             btn.addEventListener('click', e => {
@@ -6988,8 +7132,9 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
 
         function toggleZenMode(enable) {
             isZenMode = enable !== undefined ? enable : !isZenMode;
+            document.body.classList.toggle('zen-mode-active', isZenMode);
             if (isZenMode) {
-                hideUI(); audioMixerDrawer?.classList.add('opacity-0', 'pointer-events-none', 'translate-x-full'); closeWinClockModal();
+                hideUI(); audioMixerDrawer?.classList.add('opacity-0', 'pointer-events-none', 'translate-x-full');
                 showIslandNotice(t('zenBanner'), 'fa-solid fa-spa text-indigo-300 text-sm shrink-0', 3000);
             } else {
                 showUI(); isUIHiddenByIdle = false; resetAutoHideTimer();
@@ -7153,6 +7298,11 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
         document.getElementById('binauralSelect')?.addEventListener('change', e => { updateBinauralFrequencies(e.target.value); saveSettings(); });
         document.getElementById('showFpsToggle')?.addEventListener('change', e => { state.showFps = e.target.checked; toggleFpsDisplay(state.showFps); saveSettings(); });
         document.getElementById('allowTextSelectToggle')?.addEventListener('change', e => { state.allowTextSelect = e.target.checked; document.body.classList.toggle('allow-text-select', state.allowTextSelect); saveSettings(); });
+        document.getElementById('ytBgClickThroughToggle')?.addEventListener('change', e => {
+            state.ytBgClickThrough = e.target.checked;
+            document.getElementById('ytBgProjection')?.classList.toggle('pointer-events-none', !state.ytBgClickThrough);
+            saveSettings();
+        });
         document.getElementById('autoHideToggle')?.addEventListener('change', e => { state.autoHideUI = e.target.checked; resetAutoHideTimer(); saveSettings(); });
         document.getElementById('glassInteractionToggle')?.addEventListener('change', e => { state.glassInteraction = e.target.checked; saveSettings(); });
         document.getElementById('format24Toggle')?.addEventListener('change', e => { state.clock24h = e.target.checked; updateClock(); saveSettings(); });
@@ -7258,10 +7408,6 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             if (!hadPriorVisit && !hasSeenWhatsNew()) setTimeout(showWhatsNewModal, 500);
             updateBadgeDisplay();
             hideSplashScreen();
-
-            setTimeout(() => {
-                isPageLoaded = true;
-            }, 800);
         };
 
         if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(err => console.error('SW register failed:', err)); }); }
