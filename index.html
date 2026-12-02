@@ -1319,9 +1319,9 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                     <button id="closeSettingsBtn" class="lg-icon-btn"><i class="fa-solid fa-xmark"></i></button>
                 </div>
             </div>
-            <div class="flex flex-col sm:flex-row flex-1 overflow-hidden sm:min-h-[400px] relative">
+            <div class="flex flex-col sm:flex-row flex-1 min-h-0 overflow-hidden relative">
                 <!-- 第一層：分類選單頁 (iOS Category List Layer) -->
-                <div id="settingsCategoryList" class="ios-settings-page-transition w-full sm:w-1/3 sm:border-r border-white/10 p-4 sm:p-5 flex flex-col gap-2 overflow-y-auto custom-scrollbar bg-black/10 shrink-0" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
+                <div id="settingsCategoryList" class="ios-settings-page-transition w-full sm:w-1/3 sm:border-r border-white/10 p-4 sm:p-5 flex flex-col gap-2 overflow-y-auto custom-scrollbar bg-black/10 shrink-0 min-h-0" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
                     <button class="settings-tab-btn w-full flex items-center justify-between px-4 py-3.5 rounded-2xl bg-amber-500/10 text-amber-300 text-xs font-semibold transition shrink-0 border border-amber-500/20 active:scale-[0.98]" data-tab="tab-visual" data-title="視覺與特效" data-icon="fa-solid fa-wand-magic-sparkles text-amber-400" data-active-bg="bg-amber-500/10" data-active-text="text-amber-300" data-active-border="border-amber-500/20">
                         <div class="flex items-center space-x-3 text-left">
                             <i class="fa-solid fa-wand-magic-sparkles text-amber-400 w-4 text-center"></i>
@@ -1387,7 +1387,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 </div>
 
                 <!-- 第二層：詳細設定內容頁 (iOS Detail Slide Layer) -->
-                <div id="settingsDetailContainer" class="ios-settings-page-transition absolute inset-0 sm:static w-full sm:w-2/3 p-5 sm:p-6 overflow-y-auto custom-scrollbar flex-1 bg-slate-950/95 sm:bg-transparent backdrop-blur-xl sm:backdrop-blur-none z-10 sm:z-auto translate-x-full sm:translate-x-0 pointer-events-none sm:pointer-events-auto" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
+                <div id="settingsDetailContainer" class="ios-settings-page-transition absolute inset-0 sm:static w-full sm:w-2/3 p-5 sm:p-6 overflow-y-auto custom-scrollbar flex-1 min-h-0 bg-slate-950/95 sm:bg-transparent backdrop-blur-xl sm:backdrop-blur-none z-10 sm:z-auto translate-x-full sm:translate-x-0 pointer-events-none sm:pointer-events-auto" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
                     <div id="tab-visual" class="settings-tab-content space-y-6 text-xs block">
                         <div>
                             <div class="flex justify-between font-semibold mb-2"><span class="text-white/70">雨滴滑落速度</span><span id="speedVal" class="text-amber-400 font-mono">1.0x</span></div>
