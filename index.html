@@ -1398,23 +1398,6 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 <div id="settingsDetailContainer" class="ios-settings-page-transition absolute inset-0 sm:static w-full sm:w-2/3 p-5 sm:p-6 overflow-y-auto custom-scrollbar flex-1 min-h-0 bg-slate-950/95 sm:bg-transparent backdrop-blur-xl sm:backdrop-blur-none z-10 sm:z-auto translate-x-full sm:translate-x-0 pointer-events-none sm:pointer-events-auto" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
                     <div id="tab-visual" class="settings-tab-content space-y-6 text-xs block">
                         <div>
-                            <div class="font-semibold mb-2.5 text-white/70">輔色（App 強調色）</div>
-                            <div class="flex items-center flex-wrap gap-2.5">
-                                <button class="accent-swatch-btn accent-swatch" data-accent="#6366f1" style="background-color:#6366f1;" title="靛藍"></button>
-                                <button class="accent-swatch-btn accent-swatch" data-accent="#0ea5e9" style="background-color:#0ea5e9;" title="天藍"></button>
-                                <button class="accent-swatch-btn accent-swatch" data-accent="#14b8a6" style="background-color:#14b8a6;" title="青綠"></button>
-                                <button class="accent-swatch-btn accent-swatch" data-accent="#10b981" style="background-color:#10b981;" title="翡翠綠"></button>
-                                <button class="accent-swatch-btn accent-swatch" data-accent="#f59e0b" style="background-color:#f59e0b;" title="琥珀"></button>
-                                <button class="accent-swatch-btn accent-swatch" data-accent="#f43f5e" style="background-color:#f43f5e;" title="玫瑰紅"></button>
-                                <button class="accent-swatch-btn accent-swatch" data-accent="#ec4899" style="background-color:#ec4899;" title="粉紅"></button>
-                                <button class="accent-swatch-btn accent-swatch" data-accent="#8b5cf6" style="background-color:#8b5cf6;" title="紫羅蘭"></button>
-                                <label class="accent-swatch flex items-center justify-center bg-white/10 relative overflow-hidden" title="自訂顏色">
-                                    <i class="fa-solid fa-eye-dropper text-white/70 text-xs pointer-events-none"></i>
-                                    <input id="accentColorPicker" type="color" value="#6366f1" class="absolute inset-0 opacity-0 cursor-pointer">
-                                </label>
-                            </div>
-                        </div>
-                        <div>
                             <div class="flex justify-between font-semibold mb-2"><span class="text-white/70">雨滴滑落速度</span><span id="speedVal" class="text-amber-400 font-mono">1.0x</span></div>
                             <input id="speedSlider" type="range" min="0.3" max="2.0" step="0.1" value="1.0" class="lg-slider-track w-full h-1.5">
                         </div>
@@ -1576,10 +1559,22 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             <input id="customBgFileInput" type="file" accept="image/*,video/*" class="hidden">
         </div>
 
-        <div id="iosBottomFooter" class="flex items-center justify-center transition-transform duration-500 transform translate-y-8 opacity-0 z-50">
-            <button id="openSettingsFromIosModalBtn" class="bg-white/15 hover:bg-white/25 text-white font-semibold px-8 py-2.5 rounded-full shadow-2xl backdrop-blur-md border border-white/20 transition text-xs sm:text-sm active:scale-95 flex items-center space-x-2 cursor-pointer">
-                <i class="fa-solid fa-sliders text-xs text-indigo-300"></i><span>開啟進階設定</span>
-            </button>
+        <div id="iosBottomFooter" class="flex flex-col items-center transition-transform duration-500 transform translate-y-8 opacity-0 z-50 space-y-2">
+            <div class="text-white/50 text-[11px] font-semibold">輔色（App 強調色）</div>
+            <div class="flex items-center flex-wrap justify-center gap-2.5">
+                <button class="accent-swatch-btn accent-swatch" data-accent="#6366f1" style="background-color:#6366f1;" title="靛藍"></button>
+                <button class="accent-swatch-btn accent-swatch" data-accent="#0ea5e9" style="background-color:#0ea5e9;" title="天藍"></button>
+                <button class="accent-swatch-btn accent-swatch" data-accent="#14b8a6" style="background-color:#14b8a6;" title="青綠"></button>
+                <button class="accent-swatch-btn accent-swatch" data-accent="#10b981" style="background-color:#10b981;" title="翡翠綠"></button>
+                <button class="accent-swatch-btn accent-swatch" data-accent="#f59e0b" style="background-color:#f59e0b;" title="琥珀"></button>
+                <button class="accent-swatch-btn accent-swatch" data-accent="#f43f5e" style="background-color:#f43f5e;" title="玫瑰紅"></button>
+                <button class="accent-swatch-btn accent-swatch" data-accent="#ec4899" style="background-color:#ec4899;" title="粉紅"></button>
+                <button class="accent-swatch-btn accent-swatch" data-accent="#8b5cf6" style="background-color:#8b5cf6;" title="紫羅蘭"></button>
+                <label class="accent-swatch flex items-center justify-center bg-white/10 relative overflow-hidden" title="自訂顏色">
+                    <i class="fa-solid fa-eye-dropper text-white/70 text-xs pointer-events-none"></i>
+                    <input id="accentColorPicker" type="color" value="#6366f1" class="absolute inset-0 opacity-0 cursor-pointer">
+                </label>
+            </div>
         </div>
     </div>
 
@@ -6861,11 +6856,6 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             if (topHud) { topHud.style.opacity = '1'; topHud.style.pointerEvents = 'auto'; }
             if (bottomHud) { bottomHud.style.opacity = '1'; bottomHud.style.pointerEvents = 'auto'; }
         }
-
-        document.getElementById('openSettingsFromIosModalBtn')?.addEventListener('click', () => {
-            closeIosThemeModal();
-            document.getElementById('settingsModal')?.classList.remove('opacity-0', 'pointer-events-none');
-        });
 
         function scrollIosThemeCards(direction) {
             if (!iosCardsContainer) return;
