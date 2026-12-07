@@ -50,20 +50,6 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
 canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
 .canvas-layer { z-index: 2; }
 
-/* ========== 輔色（可自訂的強調色） ========== */
-:root { --accent: #6366f1; }
-.accent-text { color: var(--accent) !important; }
-.accent-bg { background-color: var(--accent) !important; }
-.accent-border { border-color: var(--accent) !important; }
-.accent-bg-soft { background-color: color-mix(in srgb, var(--accent) 20%, transparent) !important; }
-.accent-border-soft { border-color: color-mix(in srgb, var(--accent) 35%, transparent) !important; }
-.accent-text-soft { color: color-mix(in srgb, var(--accent) 80%, white 15%) !important; }
-.accent-shadow { box-shadow: 0 10px 25px color-mix(in srgb, var(--accent) 30%, transparent) !important; }
-#pomoMainBtn.accent-bg:hover { background-color: color-mix(in srgb, var(--accent) 85%, white) !important; }
-.accent-swatch { width: 32px; height: 32px; border-radius: 999px; cursor: pointer; border: 2px solid rgba(255,255,255,0.25); transition: transform 0.15s ease, border-color 0.15s ease; flex-shrink: 0; }
-.accent-swatch:hover { transform: scale(1.1); }
-.accent-swatch.is-selected { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
-
 /* ========== Liquid Glass 元件（取自 liquid_glass.html 預設設定） ========== */
 :root {
     --lg-blur: 16px;
@@ -141,7 +127,7 @@ canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display
     transition: transform 380ms cubic-bezier(0.22, 1.2, 0.36, 1), background-color 200ms ease, box-shadow 200ms ease;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
-.lg-switch.is-checked { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, black)); }
+.lg-switch.is-checked { background: linear-gradient(135deg, var(--lg-success), #34c78e); }
 .lg-switch.is-checked .lg-switch-thumb { transform: translateX(20px) scale(1); }
 .lg-switch.morphing:not(.is-checked) .lg-switch-thumb { transform: translateX(0) scale(1.32, 1.18); }
 .lg-switch.morphing.is-checked .lg-switch-thumb { transform: translateX(20px) scale(1.32, 1.18); }
@@ -249,7 +235,7 @@ canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display
         0 20px 50px rgba(0, 0, 0, 0.5);
     transition: background 0.6s ease, border-color 0.6s ease, color 0.6s ease, box-shadow 0.6s ease;
 }
-.text-shadow-glow { text-shadow: 0 0 30px rgba(255, 255, 255, 0.6), 0 0 60px color-mix(in srgb, var(--accent) 40%, transparent); }
+.text-shadow-glow { text-shadow: 0 0 30px rgba(255, 255, 255, 0.6), 0 0 60px rgba(99, 102, 241, 0.4); }
 .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 6px; }
 .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.02); }
 .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 8px; }
@@ -739,6 +725,11 @@ body.theme-is-light #dateDisplay {
 body.zen-mode-active #pomoStatusBadge {
     display: none !important;
 }
+body.theme-is-light #pomoStatusBadge {
+    background-color: rgba(14, 165, 233, 0.18) !important;
+    border-color: rgba(14, 165, 233, 0.35) !important;
+    color: #0284c7 !important;
+}
 body.theme-is-light .glass-panel {
     background: rgba(255, 255, 255, 0.45) !important;
     backdrop-filter: blur(28px) saturate(180%) brightness(1.05) !important;
@@ -771,6 +762,7 @@ body.theme-is-light #pwaInstallBtn:hover {
     background-color: #4338ca !important;
 }
 body.theme-is-light #pomoMainBtn {
+    background-color: #0284c7 !important;
     color: #ffffff !important;
 }
 body.theme-is-light #pomoModeBtn,
@@ -1055,12 +1047,12 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 <div id="frostedGlassBg" class="absolute w-80 h-80 sm:w-[420px] sm:h-[420px] rounded-full bg-white/[0.02] backdrop-blur-md border border-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.3)] transition-all duration-500 hidden"></div>
                 <svg class="relative z-10 w-80 h-80 sm:w-[420px] sm:h-[420px]" viewBox="0 0 450 450">
                     <circle class="text-white/10" stroke-width="4" stroke="currentColor" fill="transparent" r="200" cx="225" cy="225"/>
-                    <circle id="pomoProgressCircle" class="accent-text progress-ring-circle transition-all duration-500" stroke-width="6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="200" cx="225" cy="225" stroke-dasharray="1256.6" stroke-dashoffset="0"/>
+                    <circle id="pomoProgressCircle" class="text-indigo-500 progress-ring-circle transition-all duration-500" stroke-width="6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="200" cx="225" cy="225" stroke-dasharray="1256.6" stroke-dashoffset="0"/>
                 </svg>
                 <div class="absolute inset-0 flex flex-col items-center justify-center p-4 z-20">
                     <div id="timeDisplay" class="font-sans font-light text-5xl sm:text-7xl tracking-tight text-shadow-glow text-white/95">00:00:00</div>
-                    <div id="dateDisplay" class="font-mono text-xs sm:text-sm font-medium accent-text-soft tracking-widest uppercase mt-2">2026年9月8日 星期二</div>
-                    <div id="pomoStatusBadge" class="mt-3 inline-flex items-center space-x-1.5 accent-bg-soft accent-border-soft border px-3 py-1 rounded-full text-xs font-medium accent-text-soft cursor-pointer transition" title="點擊自訂倒數時間">
+                    <div id="dateDisplay" class="font-mono text-xs sm:text-sm font-medium text-indigo-300/80 tracking-widest uppercase mt-2">2026年9月8日 星期二</div>
+                    <div id="pomoStatusBadge" class="mt-3 inline-flex items-center space-x-1.5 bg-indigo-500/20 border border-indigo-400/30 px-3 py-1 rounded-full text-xs font-medium text-indigo-300 cursor-pointer hover:bg-indigo-500/30 transition" title="點擊自訂倒數時間">
                         <span class="w-2 h-2 rounded-full bg-indigo-400 animate-ping"></span>
                         <span id="pomoStatusText">專注階段 (25m)</span>
                     </div>
@@ -1190,7 +1182,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             </button>
 
             <div id="pomoFullControls" class="hidden glass-panel w-full px-4 py-2 rounded-2xl flex items-center justify-center space-x-2 shadow-2xl transition-all duration-300">
-                        <button id="pomoMainBtn" class="accent-bg accent-shadow text-white text-xs font-semibold px-3.5 py-1.5 rounded-xl transition flex items-center space-x-1.5">
+                        <button id="pomoMainBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-1.5 rounded-xl transition flex items-center space-x-1.5 shadow-md shadow-indigo-600/30">
                             <i class="fa-solid fa-play" id="pomoBtnIcon"></i><span id="pomoBtnLabel">開始專注 (25m)</span>
                         </button>
                         <button id="pomoModeBtn" class="bg-white/5 hover:bg-white/15 text-white/80 text-xs px-2.5 py-1.5 rounded-xl transition" title="切換短休息/長休息">短休息 (5m)</button>
@@ -1398,23 +1390,6 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 <div id="settingsDetailContainer" class="ios-settings-page-transition absolute inset-0 sm:static w-full sm:w-2/3 p-5 sm:p-6 overflow-y-auto custom-scrollbar flex-1 min-h-0 bg-slate-950/95 sm:bg-transparent backdrop-blur-xl sm:backdrop-blur-none z-10 sm:z-auto translate-x-full sm:translate-x-0 pointer-events-none sm:pointer-events-auto" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
                     <div id="tab-visual" class="settings-tab-content space-y-6 text-xs block">
                         <div>
-                            <div class="font-semibold mb-2.5 text-white/70">輔色（App 強調色）</div>
-                            <div class="flex items-center flex-wrap gap-2.5">
-                                <button class="accent-swatch-btn accent-swatch" data-accent="#6366f1" style="background-color:#6366f1;" title="靛藍"></button>
-                                <button class="accent-swatch-btn accent-swatch" data-accent="#0ea5e9" style="background-color:#0ea5e9;" title="天藍"></button>
-                                <button class="accent-swatch-btn accent-swatch" data-accent="#14b8a6" style="background-color:#14b8a6;" title="青綠"></button>
-                                <button class="accent-swatch-btn accent-swatch" data-accent="#10b981" style="background-color:#10b981;" title="翡翠綠"></button>
-                                <button class="accent-swatch-btn accent-swatch" data-accent="#f59e0b" style="background-color:#f59e0b;" title="琥珀"></button>
-                                <button class="accent-swatch-btn accent-swatch" data-accent="#f43f5e" style="background-color:#f43f5e;" title="玫瑰紅"></button>
-                                <button class="accent-swatch-btn accent-swatch" data-accent="#ec4899" style="background-color:#ec4899;" title="粉紅"></button>
-                                <button class="accent-swatch-btn accent-swatch" data-accent="#8b5cf6" style="background-color:#8b5cf6;" title="紫羅蘭"></button>
-                                <label class="accent-swatch flex items-center justify-center bg-white/10 relative overflow-hidden" title="自訂顏色">
-                                    <i class="fa-solid fa-eye-dropper text-white/70 text-xs pointer-events-none"></i>
-                                    <input id="accentColorPicker" type="color" value="#6366f1" class="absolute inset-0 opacity-0 cursor-pointer">
-                                </label>
-                            </div>
-                        </div>
-                        <div>
                             <div class="flex justify-between font-semibold mb-2"><span class="text-white/70">雨滴滑落速度</span><span id="speedVal" class="text-amber-400 font-mono">1.0x</span></div>
                             <input id="speedSlider" type="range" min="0.3" max="2.0" step="0.1" value="1.0" class="lg-slider-track w-full h-1.5">
                         </div>
@@ -1519,6 +1494,40 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
 
         <div id="iosCardsContainer" class="w-full flex items-center space-x-6 sm:space-x-12 overflow-x-auto px-[calc(50vw-39vw)] sm:px-[calc(50vw-31vw)] py-4 snap-x snap-mandatory custom-scrollbar my-auto z-40">
             
+            <!-- 淺色主題 1 - 晨霧雨露 -->
+            <div data-ios-theme="morning_mist" class="ios-adjacent-card ios-theme-card shrink-0 snap-center bg-slate-100/90 p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between ios-card-shadow cursor-pointer border-2 border-white/20">
+                <canvas class="card-bg-canvas"></canvas>
+                <div class="flex justify-between items-center text-sky-900 text-xs sm:text-sm font-semibold z-10">
+                    <span class="flex items-center"><i class="fa-solid fa-cloud-sun-rain mr-2 text-sky-600"></i>晨霧雨露 (淺色)</span>
+                    <span class="active-badge hidden text-[10px] sm:text-xs bg-sky-500/20 text-sky-800 border border-sky-400/40 px-2.5 py-0.5 rounded-full">使用中</span>
+                </div>
+                <div class="z-10 flex flex-col items-center justify-center my-auto space-y-1 text-center">
+                    <div class="card-time-display font-sans font-light text-3xl sm:text-5xl text-slate-800 text-shadow-glow">00:00:00</div>
+                    <div class="card-date-display font-mono text-[10px] sm:text-xs text-sky-800 uppercase tracking-wider">2026年9月8日</div>
+                </div>
+                <div class="z-10 flex flex-col items-center space-y-2 mt-auto">
+                    <div class="text-[11px] sm:text-xs text-slate-700 text-center font-serif italic">晨光微熹，清爽水氣</div>
+                    <button class="card-select-badge bg-sky-600 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-full shadow-lg transition hover:scale-105">套用主題</button>
+                </div>
+            </div>
+
+            <!-- 淺色主題 2 - 日光溫室 -->
+            <div data-ios-theme="sunlit_shower" class="ios-adjacent-card ios-theme-card shrink-0 snap-center bg-amber-50/90 p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between ios-card-shadow cursor-pointer border-2 border-white/20">
+                <canvas class="card-bg-canvas"></canvas>
+                <div class="flex justify-between items-center text-amber-950 text-xs sm:text-sm font-semibold z-10">
+                    <span class="flex items-center"><i class="fa-solid fa-sun mr-2 text-amber-600"></i>日光溫室 (淺色)</span>
+                    <span class="active-badge hidden text-[10px] sm:text-xs bg-amber-500/20 text-amber-900 border border-amber-400/40 px-2.5 py-0.5 rounded-full">使用中</span>
+                </div>
+                <div class="z-10 flex flex-col items-center justify-center my-auto space-y-1 text-center">
+                    <div class="card-time-display font-sans font-light text-3xl sm:text-5xl text-slate-800 text-shadow-glow">00:00:00</div>
+                    <div class="card-date-display font-mono text-[10px] sm:text-xs text-amber-900 uppercase tracking-wider">2026年9月8日</div>
+                </div>
+                <div class="z-10 flex flex-col items-center space-y-2 mt-auto">
+                    <div class="text-[11px] sm:text-xs text-amber-900/90 text-center font-serif italic">午後陽光，暖心白晝</div>
+                    <button class="card-select-badge bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm px-5 py-2 rounded-full shadow-lg transition hover:scale-105">套用主題</button>
+                </div>
+            </div>
+
             <!-- 淺色主題 3 - 雲海白晝 -->
             <div data-ios-theme="cloudy_daylight" class="ios-adjacent-card ios-theme-card shrink-0 snap-center bg-slate-100/90 p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between ios-card-shadow cursor-pointer border-2 border-white/20">
                 <canvas class="card-bg-canvas"></canvas>
@@ -1536,6 +1545,23 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 </div>
             </div>
 
+            <!-- 淺色主題 4 - 蜜桃奶油 -->
+            <div data-ios-theme="peach_cream" class="ios-adjacent-card ios-theme-card shrink-0 snap-center bg-rose-50/90 p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between ios-card-shadow cursor-pointer border-2 border-white/20">
+                <canvas class="card-bg-canvas"></canvas>
+                <div class="flex justify-between items-center text-rose-900 text-xs sm:text-sm font-semibold z-10">
+                    <span class="flex items-center"><i class="fa-solid fa-ice-cream mr-2 text-rose-500"></i>蜜桃奶油 (淺色)</span>
+                    <span class="active-badge hidden text-[10px] sm:text-xs bg-rose-500/20 text-rose-800 border border-rose-400/40 px-2.5 py-0.5 rounded-full">使用中</span>
+                </div>
+                <div class="z-10 flex flex-col items-center justify-center my-auto space-y-1 text-center">
+                    <div class="card-time-display font-sans font-light text-3xl sm:text-5xl text-slate-800 text-shadow-glow">00:00:00</div>
+                    <div class="card-date-display font-mono text-[10px] sm:text-xs text-rose-800 uppercase tracking-wider">2026年9月8日</div>
+                </div>
+                <div class="z-10 flex flex-col items-center space-y-2 mt-auto">
+                    <div class="text-[11px] sm:text-xs text-rose-700 text-center font-serif italic">暖粉蜜桃，柔軟治癒</div>
+                    <button class="card-select-badge bg-rose-500 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-full shadow-lg transition hover:scale-105">套用主題</button>
+                </div>
+            </div>
+
             <!-- 預設主題卡片 (第 4 張) - 深夜圖書館 -->
             <div data-ios-theme="night_library" class="ios-adjacent-card ios-theme-card shrink-0 snap-center bg-black/80 p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between ios-card-shadow cursor-pointer border-2 border-white/20">
                 <canvas class="card-bg-canvas"></canvas>
@@ -1550,6 +1576,154 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 <div class="z-10 flex flex-col items-center space-y-2 mt-auto">
                     <div class="text-[11px] sm:text-xs text-amber-200/70 text-center font-serif italic">暖黃燈光，沉靜書香</div>
                     <button class="card-select-badge bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm px-5 py-2 rounded-full shadow-lg transition hover:scale-105">套用主題</button>
+                </div>
+            </div>
+
+            <!-- 第 5 張 - 雨夜咖啡館 -->
+            <div data-ios-theme="cozy_cafe" class="ios-adjacent-card ios-theme-card shrink-0 snap-center bg-black/80 p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between ios-card-shadow cursor-pointer border-2 border-white/20">
+                <canvas class="card-bg-canvas"></canvas>
+                <div class="flex justify-between items-center text-purple-200/90 text-xs sm:text-sm font-semibold z-10">
+                    <span class="flex items-center"><i class="fa-solid fa-mug-hot mr-2"></i>雨夜咖啡館</span>
+                    <span class="active-badge hidden text-[10px] sm:text-xs bg-purple-500/30 text-purple-200 border border-purple-400/30 px-2.5 py-0.5 rounded-full">使用中</span>
+                </div>
+                <div class="z-10 flex flex-col items-center justify-center my-auto space-y-1 text-center">
+                    <div class="card-time-display font-sans font-light text-3xl sm:text-5xl text-white/95 text-shadow-glow">00:00:00</div>
+                    <div class="card-date-display font-mono text-[10px] sm:text-xs text-indigo-300/80 uppercase tracking-wider">2026年9月8日</div>
+                </div>
+                <div class="z-10 flex flex-col items-center space-y-2 mt-auto">
+                    <div class="text-[11px] sm:text-xs text-purple-200/70 text-center font-serif italic">爵士雨音，微醺咖啡</div>
+                    <button class="card-select-badge bg-purple-500 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-full shadow-lg transition hover:scale-105">套用主題</button>
+                </div>
+            </div>
+
+            <!-- 第 6 張 - 靜謐森林 -->
+            <div data-ios-theme="deep_emerald" class="ios-adjacent-card ios-theme-card shrink-0 snap-center bg-black/80 p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between ios-card-shadow cursor-pointer border-2 border-white/20">
+                <canvas class="card-bg-canvas"></canvas>
+                <div class="flex justify-between items-center text-emerald-200/90 text-xs sm:text-sm font-semibold z-10">
+                    <span class="flex items-center"><i class="fa-solid fa-tree mr-2"></i>靜謐森林</span>
+                    <span class="active-badge hidden text-[10px] sm:text-xs bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">使用中</span>
+                </div>
+                <div class="z-10 flex flex-col items-center justify-center my-auto space-y-1 text-center">
+                    <div class="card-time-display font-sans font-light text-3xl sm:text-5xl text-white/95 text-shadow-glow">00:00:00</div>
+                    <div class="card-date-display font-mono text-[10px] sm:text-xs text-indigo-300/80 uppercase tracking-wider">2026年9月8日</div>
+                </div>
+                <div class="z-10 flex flex-col items-center space-y-2 mt-auto">
+                    <div class="text-[11px] sm:text-xs text-emerald-200/70 text-center font-serif italic">綠意盎然，深呼吸平靜</div>
+                    <button class="card-select-badge bg-emerald-500 text-slate-950 font-bold text-xs sm:text-sm px-5 py-2 rounded-full shadow-lg transition hover:scale-105">套用主題</button>
+                </div>
+            </div>
+
+            <div data-ios-theme="cyber_tokyo" class="ios-adjacent-card ios-theme-card shrink-0 snap-center bg-black/80 p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between ios-card-shadow cursor-pointer border-2 border-white/20">
+                <canvas class="card-bg-canvas"></canvas>
+                <div class="flex justify-between items-center text-cyan-200/90 text-xs sm:text-sm font-semibold z-10">
+                    <span class="flex items-center"><i class="fa-solid fa-city mr-2"></i>賽博雨夜</span>
+                    <span class="active-badge hidden text-[10px] sm:text-xs bg-cyan-500/30 text-cyan-200 border border-cyan-400/30 px-2.5 py-0.5 rounded-full">使用中</span>
+                </div>
+                <div class="z-10 flex flex-col items-center justify-center my-auto space-y-1 text-center">
+                    <div class="card-time-display font-sans font-light text-3xl sm:text-5xl text-white/95 text-shadow-glow">00:00:00</div>
+                    <div class="card-date-display font-mono text-[10px] sm:text-xs text-indigo-300/80 uppercase tracking-wider">2026年9月8日</div>
+                </div>
+                <div class="z-10 flex flex-col items-center space-y-2 mt-auto">
+                    <div class="text-[11px] sm:text-xs text-cyan-200/70 text-center font-serif italic">霓虹閃爍，科幻專注</div>
+                    <button class="card-select-badge bg-cyan-400 text-slate-950 font-bold text-xs sm:text-sm px-5 py-2 rounded-full shadow-lg transition hover:scale-105">套用主題</button>
+                </div>
+            </div>
+
+            <div data-ios-theme="midnight_ocean" class="ios-adjacent-card ios-theme-card shrink-0 snap-center bg-black/80 p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between ios-card-shadow cursor-pointer border-2 border-white/20">
+                <canvas class="card-bg-canvas"></canvas>
+                <div class="flex justify-between items-center text-blue-200/90 text-xs sm:text-sm font-semibold z-10">
+                    <span class="flex items-center"><i class="fa-solid fa-water mr-2"></i>深海月光</span>
+                    <span class="active-badge hidden text-[10px] sm:text-xs bg-blue-500/30 text-blue-200 border border-blue-400/30 px-2.5 py-0.5 rounded-full">使用中</span>
+                </div>
+                <div class="z-10 flex flex-col items-center justify-center my-auto space-y-1 text-center">
+                    <div class="card-time-display font-sans font-light text-3xl sm:text-5xl text-white/95 text-shadow-glow">00:00:00</div>
+                    <div class="card-date-display font-mono text-[10px] sm:text-xs text-indigo-300/80 uppercase tracking-wider">2026年9月8日</div>
+                </div>
+                <div class="z-10 flex flex-col items-center space-y-2 mt-auto">
+                    <div class="text-[11px] sm:text-xs text-blue-200/70 text-center font-serif italic">波光粼粼，深海沉靜</div>
+                    <button class="card-select-badge bg-blue-500 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-full shadow-lg transition hover:scale-105">套用主題</button>
+                </div>
+            </div>
+
+            <div data-ios-theme="sunset_glow" class="ios-adjacent-card ios-theme-card shrink-0 snap-center bg-black/80 p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between ios-card-shadow cursor-pointer border-2 border-white/20">
+                <canvas class="card-bg-canvas"></canvas>
+                <div class="flex justify-between items-center text-rose-200/90 text-xs sm:text-sm font-semibold z-10">
+                    <span class="flex items-center"><i class="fa-solid fa-sun mr-2"></i>落日餘暉</span>
+                    <span class="active-badge hidden text-[10px] sm:text-xs bg-rose-500/30 text-rose-200 border border-rose-400/30 px-2.5 py-0.5 rounded-full">使用中</span>
+                </div>
+                <div class="z-10 flex flex-col items-center justify-center my-auto space-y-1 text-center">
+                    <div class="card-time-display font-sans font-light text-3xl sm:text-5xl text-white/95 text-shadow-glow">00:00:00</div>
+                    <div class="card-date-display font-mono text-[10px] sm:text-xs text-indigo-300/80 uppercase tracking-wider">2026年9月8日</div>
+                </div>
+                <div class="z-10 flex flex-col items-center space-y-2 mt-auto">
+                    <div class="text-[11px] sm:text-xs text-rose-200/70 text-center font-serif italic">黃昏暖陽，柔和晚霞</div>
+                    <button class="card-select-badge bg-rose-500 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-full shadow-lg transition hover:scale-105">套用主題</button>
+                </div>
+            </div>
+
+            <div data-ios-theme="nordic_aurora" class="ios-adjacent-card ios-theme-card shrink-0 snap-center bg-black/80 p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between ios-card-shadow cursor-pointer border-2 border-white/20">
+                <canvas class="card-bg-canvas"></canvas>
+                <div class="flex justify-between items-center text-teal-200/90 text-xs sm:text-sm font-semibold z-10">
+                    <span class="flex items-center"><i class="fa-solid fa-snowflake mr-2"></i>極光冰原</span>
+                    <span class="active-badge hidden text-[10px] sm:text-xs bg-teal-500/30 text-teal-200 border border-teal-400/30 px-2.5 py-0.5 rounded-full">使用中</span>
+                </div>
+                <div class="z-10 flex flex-col items-center justify-center my-auto space-y-1 text-center">
+                    <div class="card-time-display font-sans font-light text-3xl sm:text-5xl text-white/95 text-shadow-glow">00:00:00</div>
+                    <div class="card-date-display font-mono text-[10px] sm:text-xs text-indigo-300/80 uppercase tracking-wider">2026年9月8日</div>
+                </div>
+                <div class="z-10 flex flex-col items-center space-y-2 mt-auto">
+                    <div class="text-[11px] sm:text-xs text-teal-200/70 text-center font-serif italic">冷冽極光，奇幻空靈</div>
+                    <button class="card-select-badge bg-teal-400 text-slate-950 font-bold text-xs sm:text-sm px-5 py-2 rounded-full shadow-lg transition hover:scale-105">套用主題</button>
+                </div>
+            </div>
+
+            <div data-ios-theme="starlight_zen" class="ios-adjacent-card ios-theme-card shrink-0 snap-center bg-black/80 p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between ios-card-shadow cursor-pointer border-2 border-white/20">
+                <canvas class="card-bg-canvas"></canvas>
+                <div class="flex justify-between items-center text-indigo-200/90 text-xs sm:text-sm font-semibold z-10">
+                    <span class="flex items-center"><i class="fa-solid fa-moon mr-2"></i>靜謐星空</span>
+                    <span class="active-badge hidden text-[10px] sm:text-xs bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 px-2.5 py-0.5 rounded-full">使用中</span>
+                </div>
+                <div class="z-10 flex flex-col items-center justify-center my-auto space-y-1 text-center">
+                    <div class="card-time-display font-sans font-light text-3xl sm:text-5xl text-white/95 text-shadow-glow">00:00:00</div>
+                    <div class="card-date-display font-mono text-[10px] sm:text-xs text-indigo-300/80 uppercase tracking-wider">2026年9月8日</div>
+                </div>
+                <div class="z-10 flex flex-col items-center space-y-2 mt-auto">
+                    <div class="text-[11px] sm:text-xs text-indigo-200/70 text-center font-serif italic">繁星璀璨，宇宙浩瀚</div>
+                    <button class="card-select-badge bg-indigo-500 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-full shadow-lg transition hover:scale-105">套用主題</button>
+                </div>
+            </div>
+
+            <!-- 深色主題 - 熔岩赤焰 -->
+            <div data-ios-theme="molten_ember" class="ios-adjacent-card ios-theme-card shrink-0 snap-center bg-black/80 p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between ios-card-shadow cursor-pointer border-2 border-white/20">
+                <canvas class="card-bg-canvas"></canvas>
+                <div class="flex justify-between items-center text-orange-200/90 text-xs sm:text-sm font-semibold z-10">
+                    <span class="flex items-center"><i class="fa-solid fa-fire mr-2"></i>熔岩赤焰</span>
+                    <span class="active-badge hidden text-[10px] sm:text-xs bg-orange-500/30 text-orange-200 border border-orange-400/30 px-2.5 py-0.5 rounded-full">使用中</span>
+                </div>
+                <div class="z-10 flex flex-col items-center justify-center my-auto space-y-1 text-center">
+                    <div class="card-time-display font-sans font-light text-3xl sm:text-5xl text-white/95 text-shadow-glow">00:00:00</div>
+                    <div class="card-date-display font-mono text-[10px] sm:text-xs text-indigo-300/80 uppercase tracking-wider">2026年9月8日</div>
+                </div>
+                <div class="z-10 flex flex-col items-center space-y-2 mt-auto">
+                    <div class="text-[11px] sm:text-xs text-orange-200/70 text-center font-serif italic">灼熱赤紅，燃燒鬥志</div>
+                    <button class="card-select-badge bg-orange-500 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-full shadow-lg transition hover:scale-105">套用主題</button>
+                </div>
+            </div>
+
+            <!-- 深色主題 - 薰衣草暮色 -->
+            <div data-ios-theme="lavender_dusk" class="ios-adjacent-card ios-theme-card shrink-0 snap-center bg-black/80 p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between ios-card-shadow cursor-pointer border-2 border-white/20">
+                <canvas class="card-bg-canvas"></canvas>
+                <div class="flex justify-between items-center text-violet-200/90 text-xs sm:text-sm font-semibold z-10">
+                    <span class="flex items-center"><i class="fa-solid fa-gem mr-2"></i>薰衣草暮色</span>
+                    <span class="active-badge hidden text-[10px] sm:text-xs bg-violet-500/30 text-violet-200 border border-violet-400/30 px-2.5 py-0.5 rounded-full">使用中</span>
+                </div>
+                <div class="z-10 flex flex-col items-center justify-center my-auto space-y-1 text-center">
+                    <div class="card-time-display font-sans font-light text-3xl sm:text-5xl text-white/95 text-shadow-glow">00:00:00</div>
+                    <div class="card-date-display font-mono text-[10px] sm:text-xs text-indigo-300/80 uppercase tracking-wider">2026年9月8日</div>
+                </div>
+                <div class="z-10 flex flex-col items-center space-y-2 mt-auto">
+                    <div class="text-[11px] sm:text-xs text-violet-200/70 text-center font-serif italic">紫霧迷離，夢境輕盈</div>
+                    <button class="card-select-badge bg-violet-500 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-full shadow-lg transition hover:scale-105">套用主題</button>
                 </div>
             </div>
 
@@ -1843,7 +2017,6 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "時鐘與外觀": "Clock & Appearance",
             "專注與系統": "Focus & System",
             "快捷鍵指南": "Keyboard Shortcuts",
-            "輔色（App 強調色）": "Accent Color (App Highlight)",
             "意見反應與功能建議": "Feedback & Feature Requests",
             "開發者設定": "Developer Settings",
             "影片投影時可穿透點擊背景的 YouTube 嵌入網頁": "Allow click-through to the background YouTube embed while projecting video",
@@ -2156,7 +2329,6 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "時鐘與外觀": "时钟与外观",
             "專注與系統": "专注与系统",
             "快捷鍵指南": "快捷键指南",
-            "輔色（App 強調色）": "辅色（App 强调色）",
             "意見反應與功能建議": "意见反馈与功能建议",
             "開發者設定": "开发者设定",
             "影片投影時可穿透點擊背景的 YouTube 嵌入網頁": "允许视频投影时穿透点击背景的 YouTube 嵌入网页",
@@ -2469,7 +2641,6 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "時鐘與外觀": "時計と外観",
             "專注與系統": "集中とシステム",
             "快捷鍵指南": "キーボードショートカット",
-            "輔色（App 強調色）": "アクセントカラー（アプリの強調色）",
             "意見反應與功能建議": "フィードバックと機能リクエスト",
             "開發者設定": "開発者設定",
             "影片投影時可穿透點擊背景的 YouTube 嵌入網頁": "動画をプロジェクションしている間、背景のYouTube埋め込みページをクリックで透過できるようにする",
@@ -2782,7 +2953,6 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "時鐘與外觀": "시계와 디자인",
             "專注與系統": "집중과 시스템",
             "快捷鍵指南": "단축키 안내",
-            "輔色（App 強調色）": "보조 색상(앱 강조색)",
             "意見反應與功能建議": "피드백 및 기능 제안",
             "開發者設定": "개발자 설정",
             "影片投影時可穿透點擊背景的 YouTube 嵌入網頁": "동영상 투사 중 배경의 YouTube 삽입 페이지를 클릭으로 통과할 수 있게 함",
@@ -3095,7 +3265,6 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "時鐘與外觀": "Horloge et apparence",
             "專注與系統": "Concentration et système",
             "快捷鍵指南": "Guide des raccourcis clavier",
-            "輔色（App 強調色）": "Couleur d'accent (couleur de mise en avant)",
             "意見反應與功能建議": "Retour et suggestions de fonctionnalités",
             "開發者設定": "Paramètres développeur",
             "影片投影時可穿透點擊背景的 YouTube 嵌入網頁": "Autoriser le clic à travers la page YouTube intégrée en arrière-plan pendant la projection vidéo",
@@ -3408,7 +3577,6 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "時鐘與外觀": "Часы и внешний вид",
             "專注與系統": "Фокусировка и система",
             "快捷鍵指南": "Руководство по горячим клавишам",
-            "輔色（App 強調色）": "Акцентный цвет (цвет выделения приложения)",
             "意見反應與功能建議": "Отзывы и предложения функций",
             "開發者設定": "Настройки разработчика",
             "影片投影時可穿透點擊背景的 YouTube 嵌入網頁": "Разрешить клики сквозь встроенную страницу YouTube на фоне во время проекции видео",
@@ -3721,7 +3889,6 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "時鐘與外觀": "Reloj y apariencia",
             "專注與系統": "Concentración y sistema",
             "快捷鍵指南": "Guía de atajos de teclado",
-            "輔色（App 強調色）": "Color de acento (color de énfasis de la app)",
             "意見反應與功能建議": "Comentarios y sugerencias de funciones",
             "開發者設定": "Ajustes de desarrollador",
             "影片投影時可穿透點擊背景的 YouTube 嵌入網頁": "Permitir hacer clic a través de la página de YouTube incrustada de fondo durante la proyección de video",
@@ -4034,7 +4201,6 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "時鐘與外觀": "घड़ी और रूप-रंग",
             "專注與系統": "फ़ोकस और सिस्टम",
             "快捷鍵指南": "कीबोर्ड शॉर्टकट गाइड",
-            "輔色（App 強調色）": "एक्सेंट रंग (ऐप का हाइलाइट रंग)",
             "意見反應與功能建議": "फ़ीडबैक और फ़ीचर सुझाव",
             "開發者設定": "डेवलपर सेटिंग्स",
             "影片投影時可穿透點擊背景的 YouTube 嵌入網頁": "वीडियो प्रोजेक्शन के दौरान बैकग्राउंड के YouTube एम्बेड पेज पर क्लिक करके पार जाने की अनुमति दें",
@@ -4347,7 +4513,6 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "時鐘與外觀": "Relógio e aparência",
             "專注與系統": "Foco e sistema",
             "快捷鍵指南": "Guia de atalhos de teclado",
-            "輔色（App 強調色）": "Cor de destaque (cor de ênfase do app)",
             "意見反應與功能建議": "Feedback e sugestões de recursos",
             "開發者設定": "Configurações do desenvolvedor",
             "影片投影時可穿透點擊背景的 YouTube 嵌入網頁": "Permitir clicar através da página incorporada do YouTube em segundo plano durante a projeção do vídeo",
@@ -4978,15 +5143,27 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             lowPerformance: false, thunderEnabled: false, autoHideUI: false, glassInteraction: false, showFps: false,
             speed: 1.0, density: 1.0, windAngle: -2.5, clock24h: true, showSeconds: true, showQuote: false, autoPomo: false, soundChime: true,
             customQuoteText: "", clockFont: 'sans', clockScale: 1.0, ringStyle: 'simple', theme: 'night_library', youtubeVideoId: '', ytProjecting: false,
-            allowTextSelect: false, disableMediaSession: false, ytVolume: 100, ytBgClickThrough: false, accentColor: '#6366f1',
+            allowTextSelect: false, disableMediaSession: false, ytVolume: 100, ytBgClickThrough: false,
             pomoMode: 'work', pomoRunning: false, pomoSecondsLeft: 25 * 60, pomoTotalSeconds: 25 * 60, pomoInterval: null,
             masterAudioOn: false, volumes: { rain: 0.7, alpha: 0.3, fire: 0.2, chime: 0.4 }, tasks: [{ id: 1, text: '範例事項', done: false }],
             pipWindow: null, isPipActive: false
         };
 
         const themePalettes = {
+            morning_mist: { stops: ['#e2e8f0', '#cbd5e1', '#94a3b8'], bokeh: 'rgba(56, 189, 248, 0.35)', streak: 'rgba(51, 65, 85, 0.45)', isLight: true },
+            sunlit_shower: { stops: ['#fef3c7', '#fde68a', '#f59e0b'], bokeh: 'rgba(245, 158, 11, 0.35)', streak: 'rgba(120, 53, 15, 0.45)', isLight: true },
             cloudy_daylight: { stops: ['#f1f5f9', '#e2e8f0', '#cbd5e1'], bokeh: 'rgba(99, 102, 241, 0.25)', streak: 'rgba(71, 85, 105, 0.45)', isLight: true },
-            night_library: { stops: ['#1c130d', '#0d0908', '#030202'], bokeh: 'rgba(251, 146, 60, 0.25)', streak: 'rgba(254, 215, 170, 0.4)', isLight: false }
+            night_library: { stops: ['#1c130d', '#0d0908', '#030202'], bokeh: 'rgba(251, 146, 60, 0.25)', streak: 'rgba(254, 215, 170, 0.4)', isLight: false },
+            cozy_cafe: { stops: ['#1a1024', '#0b0814', '#030208'], bokeh: 'rgba(192, 132, 252, 0.25)', streak: 'rgba(233, 213, 255, 0.4)', isLight: false },
+            deep_emerald: { stops: ['#0a1a15', '#050d0b', '#020504'], bokeh: 'rgba(52, 211, 153, 0.25)', streak: 'rgba(167, 243, 208, 0.4)', isLight: false },
+            cyber_tokyo: { stops: ['#051024', '#030814', '#010205'], bokeh: 'rgba(56, 189, 248, 0.25)', streak: 'rgba(186, 230, 253, 0.4)', isLight: false },
+            midnight_ocean: { stops: ['#031026', '#020814', '#010205'], bokeh: 'rgba(96, 165, 250, 0.25)', streak: 'rgba(191, 219, 254, 0.4)', isLight: false },
+            sunset_glow: { stops: ['#260d10', '#140608', '#050102'], bokeh: 'rgba(244, 63, 94, 0.25)', streak: 'rgba(254, 205, 211, 0.4)', isLight: false },
+            nordic_aurora: { stops: ['#041c1c', '#020f0f', '#010505'], bokeh: 'rgba(45, 212, 191, 0.25)', streak: 'rgba(153, 246, 228, 0.4)', isLight: false },
+            starlight_zen: { stops: ['#10121c', '#08090f', '#020205'], bokeh: 'rgba(129, 140, 248, 0.25)', streak: 'rgba(199, 210, 254, 0.4)', isLight: false },
+            peach_cream: { stops: ['#fff1f2', '#ffe4e6', '#fda4af'], bokeh: 'rgba(244, 63, 94, 0.3)', streak: 'rgba(136, 19, 55, 0.45)', isLight: true },
+            molten_ember: { stops: ['#2a0a05', '#140502', '#050100'], bokeh: 'rgba(251, 146, 60, 0.3)', streak: 'rgba(254, 215, 170, 0.4)', isLight: false },
+            lavender_dusk: { stops: ['#1e1033', '#0f0a1f', '#040208'], bokeh: 'rgba(196, 181, 253, 0.3)', streak: 'rgba(237, 233, 254, 0.4)', isLight: false }
         };
 
         const breathingState = {
@@ -5116,7 +5293,6 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 const ytBgClickThroughToggle = document.getElementById('ytBgClickThroughToggle'); if (ytBgClickThroughToggle) ytBgClickThroughToggle.checked = state.ytBgClickThrough;
                 document.getElementById('ytBgProjection')?.classList.toggle('pointer-events-none', !state.ytBgClickThrough);
                 document.body.classList.toggle('allow-text-select', !!state.allowTextSelect);
-                if (typeof applyAccentColor === 'function') applyAccentColor(state.accentColor || '#6366f1', true);
                 const ytWidgetVolumeSlider = document.getElementById('ytWidgetVolumeSlider'); if (ytWidgetVolumeSlider) ytWidgetVolumeSlider.value = (typeof state.ytVolume === 'number') ? state.ytVolume : 100;
                 const ytWidgetVolumeVal = document.getElementById('ytWidgetVolumeVal'); if (ytWidgetVolumeVal) ytWidgetVolumeVal.textContent = `${(typeof state.ytVolume === 'number') ? state.ytVolume : 100}%`;
                 if (typeof updateYtVolumeIcon === 'function') updateYtVolumeIcon((typeof state.ytVolume === 'number') ? state.ytVolume : 100);
@@ -5167,7 +5343,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
 
         function saveSettings() {
             try {
-                const dataToSave = { lowPerformance: state.lowPerformance, thunderEnabled: state.thunderEnabled, autoHideUI: state.autoHideUI, glassInteraction: state.glassInteraction, showFps: state.showFps, speed: state.speed, density: state.density, clock24h: state.clock24h, showSeconds: state.showSeconds, showQuote: state.showQuote, autoPomo: state.autoPomo, soundChime: state.soundChime, customQuoteText: state.customQuoteText, clockFont: state.clockFont, clockScale: state.clockScale, ringStyle: state.ringStyle, theme: state.theme, masterAudioOn: state.masterAudioOn, volumes: state.volumes, tasks: state.tasks, youtubeVideoId: state.youtubeVideoId, lang: currentLang, allowTextSelect: state.allowTextSelect, disableMediaSession: state.disableMediaSession, ytVolume: state.ytVolume, ytBgClickThrough: state.ytBgClickThrough, accentColor: state.accentColor };
+                const dataToSave = { lowPerformance: state.lowPerformance, thunderEnabled: state.thunderEnabled, autoHideUI: state.autoHideUI, glassInteraction: state.glassInteraction, showFps: state.showFps, speed: state.speed, density: state.density, clock24h: state.clock24h, showSeconds: state.showSeconds, showQuote: state.showQuote, autoPomo: state.autoPomo, soundChime: state.soundChime, customQuoteText: state.customQuoteText, clockFont: state.clockFont, clockScale: state.clockScale, ringStyle: state.ringStyle, theme: state.theme, masterAudioOn: state.masterAudioOn, volumes: state.volumes, tasks: state.tasks, youtubeVideoId: state.youtubeVideoId, lang: currentLang, allowTextSelect: state.allowTextSelect, disableMediaSession: state.disableMediaSession, ytVolume: state.ytVolume, ytBgClickThrough: state.ytBgClickThrough };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
                 const memoEl = document.getElementById('memoInput');
                 if (memoEl) localStorage.setItem(MEMO_STORAGE_KEY, memoEl.value);
@@ -6618,22 +6794,6 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
         ['rain', 'alpha', 'fire', 'chime'].forEach(type => {
             document.getElementById(`${type}VolSlider`)?.addEventListener('input', e => { initAudioEngine(); state.volumes[type] = parseFloat(e.target.value); document.getElementById(`${type}VolVal`).textContent = `${Math.round(state.volumes[type] * 100)}%`; updateAudioVolumes(); saveSettings(); });
         });
-
-        function applyAccentColor(hex, skipSave) {
-            if (!hex) return;
-            document.documentElement.style.setProperty('--accent', hex);
-            state.accentColor = hex;
-            document.querySelectorAll('.accent-swatch-btn').forEach(btn => {
-                btn.classList.toggle('is-selected', btn.dataset.accent.toLowerCase() === hex.toLowerCase());
-            });
-            const picker = document.getElementById('accentColorPicker');
-            if (picker) picker.value = hex;
-            if (!skipSave) saveSettings();
-        }
-        document.querySelectorAll('.accent-swatch-btn').forEach(btn => {
-            btn.addEventListener('click', () => applyAccentColor(btn.dataset.accent));
-        });
-        document.getElementById('accentColorPicker')?.addEventListener('input', (e) => applyAccentColor(e.target.value));
 
         function applyThemeCore(themeName) {
             state.theme = themeName;
