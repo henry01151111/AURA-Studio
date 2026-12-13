@@ -13,6 +13,7 @@ const CORE_ASSETS = [
   '/taskmaster.html',
   '/notepad.html',
   '/gemini_web_chat.html',
+  '/preview.html',
   '/favicon.ico',
   '/favicon.svg',
   '/favicon-96x96.png',
