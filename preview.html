@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>預覽</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for sleek icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Highlight.js for Code syntax highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <!-- SheetJS for Excel/CSV preview -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+    <!-- Mammoth.js for DOCX preview -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <!-- Google Fonts: Inter & Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        macos: {
+                            bg: '#1e1e1e',
+                            sidebar: '#252526',
+                            header: '#2d2d2d',
+                            border: '#3e3e42',
+                            accent: '#007aff',
+                            accentHover: '#0062cc'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar for sleek macOS feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.6);
+        }
+
+        /* Checkerboard pattern for transparent images/canvas */
+        .bg-checkerboard {
+            background-color: #ffffff;
+            background-image: linear-gradient(45deg, #f0f0f0 25%, transparent 25%), 
+                              linear-gradient(-45deg, #f0f0f0 25%, transparent 25%), 
+                              linear-gradient(45deg, transparent 75%, #f0f0f0 75%), 
+                              linear-gradient(-45deg, transparent 75%, #f0f0f0 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+
+        .dark .bg-checkerboard {
+            background-color: #1a1a1a;
+            background-image: linear-gradient(45deg, #262626 25%, transparent 25%), 
+                              linear-gradient(-45deg, #262626 25%, transparent 25%), 
+                              linear-gradient(45deg, transparent 75%, #262626 75%), 
+                              linear-gradient(-45deg, transparent 75%, #262626 75%);
+        }
+
+        /* Scanner Laser Animation */
+        @keyframes scanLine {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+        .scanner-laser {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #10b981, #34d399, #10b981, transparent);
+            box-shadow: 0 0 15px 4px rgba(16, 185, 129, 0.6);
+            animation: scanLine 2.5s infinite linear;
+            z-index: 20;
+        }
+
+        /* Markdown & Document Preview Styles */
+        .prose-preview h1 { font-size: 2em; font-weight: bold; margin-bottom: 0.5em; border-bottom: 1px solid #e5e7eb; padding-bottom: 0.3em; }
+        .prose-preview h2 { font-size: 1.5em; font-weight: bold; margin-top: 1em; margin-bottom: 0.5em; }
+        .prose-preview h3 { font-size: 1.25em; font-weight: bold; margin-top: 1em; margin-bottom: 0.5em; }
+        .prose-preview p { margin-bottom: 1em; line-height: 1.6; }
+        .prose-preview ul { list-style-type: disc; padding-left: 1.5em; margin-bottom: 1em; }
+        .prose-preview ol { list-style-type: decimal; padding-left: 1.5em; margin-bottom: 1em; }
+        .prose-preview blockquote { border-left: 4px solid #3b82f6; padding-left: 1em; color: #6b7280; font-style: italic; }
+        .prose-preview code { background: rgba(128,128,128,0.15); padding: 0.2em 0.4em; border-radius: 4px; font-family: monospace; }
+        .prose-preview pre code { background: transparent; padding: 0; }
+        .prose-preview table { width: 100%; border-collapse: collapse; margin-bottom: 1em; }
+        .prose-preview th, .prose-preview td { border: 1px solid #d1d5db; padding: 8px 12px; text-align: left; }
+        .dark .prose-preview th, .dark .prose-preview td { border-color: #374151; }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-macos-bg text-gray-800 dark:text-gray-200 h-screen flex flex-col overflow-hidden select-none transition-colors duration-200">
+
+    <!-- Top Application Toolbar (macOS Preview Style) -->
+    <header class="h-14 bg-white/80 dark:bg-macos-header/90 backdrop-blur-md border-b border-gray-200 dark:border-macos-border flex items-center justify-between px-4 z-30 shrink-0">
+        <!-- Left: Window Controls & Primary Actions -->
+        <div class="flex items-center space-x-3">
+            <!-- Decorative macOS Traffic Lights -->
+            <div class="hidden sm:flex items-center space-x-2 mr-2">
+                <span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span>
+                <span class="w-3 h-3 rounded-full bg-yellow-500 inline-block"></span>
+                <span class="w-3 h-3 rounded-full bg-green-500 inline-block"></span>
+            </div>
+
+            <!-- Toggle Sidebar -->
+            <button id="toggleSidebarBtn" class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition" title="切換側邊欄">
+                <i class="fa-solid fa-sidebar"></i>
+                <i class="fa-solid fa-table-columns"></i>
+            </button>
+
+            <div class="h-5 w-[1px] bg-gray-300 dark:bg-gray-600"></div>
+
+            <!-- Open File Button -->
+            <button onclick="document.getElementById('fileInput').click()" class="flex items-center space-x-2 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-lg text-sm font-medium transition">
+                <i class="fa-solid fa-folder-open text-blue-500"></i>
+                <span class="hidden md:inline">開啟檔案</span>
+            </button>
+            <input type="file" id="fileInput" multiple class="hidden">
+
+            <!-- New Blank Image (Draw) Button -->
+            <button id="newCanvasBtn" class="flex items-center space-x-2 px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm font-medium shadow-sm transition">
+                <i class="fa-solid fa-paintbrush"></i>
+                <span>新增空白影像</span>
+            </button>
+
+            <!-- Scan Document Button -->
+            <button id="scanDocBtn" class="flex items-center space-x-2 px-3 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-sm font-medium shadow-sm transition">
+                <i class="fa-solid fa-print"></i>
+                <span>掃描文件</span>
+            </button>
+        </div>
+
+        <!-- Center: Active File Name & Info -->
+        <div class="flex flex-col items-center justify-center max-w-xs md:max-w-md truncate px-2">
+            <span id="headerFileName" class="text-sm font-semibold truncate">未選擇檔案</span>
+            <span id="headerFileMeta" class="text-[11px] text-gray-500 dark:text-gray-400 truncate">拖放任何檔案至此視窗以預覽</span>
+        </div>
+
+        <!-- Right: View Controls & Theme -->
+        <div class="flex items-center space-x-2">
+            <!-- Contextual Tools (Zoom / Export) -->
+            <div id="viewerControls" class="hidden items-center space-x-1 bg-gray-100 dark:bg-gray-700/70 p-1 rounded-lg">
+                <button id="zoomOutBtn" class="p-1.5 hover:bg-white dark:hover:bg-gray-600 rounded text-xs" title="縮小"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                <span id="zoomLevelText" class="text-xs font-mono px-1.5">100%</span>
+                <button id="zoomInBtn" class="p-1.5 hover:bg-white dark:hover:bg-gray-600 rounded text-xs" title="放大"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                <button id="rotateBtn" class="p-1.5 hover:bg-white dark:hover:bg-gray-600 rounded text-xs" title="旋轉 90°"><i class="fa-solid fa-rotate-right"></i></button>
+            </div>
+
+            <!-- Export / Download Current Item -->
+            <button id="exportBtn" class="hidden items-center space-x-1.5 px-3 py-1.5 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg text-sm font-medium transition" title="下載 / 匯出檔案">
+                <i class="fa-solid fa-download"></i>
+                <span class="hidden sm:inline">匯出</span>
+            </button>
+
+            <!-- Dark Mode Toggle -->
+            <button id="themeToggleBtn" class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition" title="切換深色/淺色模式">
+                <i class="fa-solid fa-moon dark:hidden"></i>
+                <i class="fa-solid fa-sun hidden dark:inline text-yellow-400"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace Area -->
+    <div class="flex-1 flex overflow-hidden relative">
+        
+        <!-- Left Sidebar: Opened Files & Pages List -->
+        <aside id="sidebar" class="w-64 bg-gray-50 dark:bg-macos-sidebar border-r border-gray-200 dark:border-macos-border flex flex-col shrink-0 transition-all duration-200 z-20">
+            <div class="p-3 border-b border-gray-200 dark:border-macos-border flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">已開啟項目 (<span id="fileCount">0</span>)</span>
+                <button id="clearAllBtn" class="text-xs text-red-500 hover:underline hidden">清除全部</button>
+            </div>
+            
+            <!-- File List Container -->
+            <div id="fileList" class="flex-1 overflow-y-auto p-2 space-y-1.5">
+                <!-- Empty Sidebar State -->
+                <div id="emptySidebarHint" class="text-center py-10 px-4 text-gray-400 dark:text-gray-500">
+                    <i class="fa-regular fa-file-lines text-3xl mb-2 opacity-50"></i>
+                    <p class="text-xs">尚無檔案<br>拖曳檔案至此或點擊上方按鈕</p>
+                </div>
+            </div>
+
+            <!-- Supported Formats Badge Info -->
+            <div class="p-3 border-t border-gray-200 dark:border-macos-border bg-gray-100/50 dark:bg-black/20 text-[11px] text-gray-500 dark:text-gray-400">
+                <p class="font-semibold mb-1"><i class="fa-solid fa-circle-info mr-1 text-blue-500"></i>支援預覽格式：</p>
+                <p class="leading-relaxed">圖片 (JPG/PNG/SVG/WEBP)、PDF、Office (DOCX/XLSX/CSV)、影音 (MP4/MP3/WAV)、程式碼、Markdown、JSON、純文字</p>
+            </div>
+        </aside>
+
+        <!-- Center Stage: Viewer / Drawing Canvas / Welcome Dropzone -->
+        <main id="mainStage" class="flex-1 relative flex flex-col overflow-hidden bg-gray-200/70 dark:bg-[#141414]">
+            
+            <!-- 1. Welcome / Empty State -->
+            <div id="welcomeView" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+                <div class="max-w-lg w-full bg-white dark:bg-macos-sidebar p-8 rounded-2xl shadow-xl border border-gray-200 dark:border-macos-border transition-transform duration-200">
+                    <div class="w-20 h-20 bg-blue-50 dark:bg-blue-900/30 text-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-5 text-4xl shadow-inner">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold mb-2">拖放任何檔案至此直接預覽</h1>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+                        支援圖片、PDF 文件、Word、Excel 試算表、程式碼、影音媒體及純文字檔案。您也可以直接建立畫布繪圖或啟動文件掃描器。
+                    </p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <button onclick="document.getElementById('fileInput').click()" class="flex flex-col items-center justify-center p-4 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 transition group">
+                            <i class="fa-solid fa-folder-open text-2xl text-blue-500 mb-2 group-hover:scale-110 transition-transform"></i>
+                            <span class="text-xs font-semibold">瀏覽本機檔案</span>
+                        </button>
+                        
+                        <button onclick="openNewCanvasModal()" class="flex flex-col items-center justify-center p-4 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-indigo-500 dark:hover:border-indigo-500 hover:bg-indigo-50/50 dark:hover:bg-indigo-900/20 transition group">
+                            <i class="fa-solid fa-palette text-2xl text-indigo-500 mb-2 group-hover:scale-110 transition-transform"></i>
+                            <span class="text-xs font-semibold">新增空白影像繪圖</span>
+                        </button>
+
+                        <button onclick="openScannerModal()" class="flex flex-col items-center justify-center p-4 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-emerald-500 dark:hover:border-emerald-500 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/20 transition group">
+                            <i class="fa-solid fa-camera text-2xl text-emerald-500 mb-2 group-hover:scale-110 transition-transform"></i>
+                            <span class="text-xs font-semibold">掃描文件</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Universal File Preview Container -->
+            <div id="previewContainer" class="hidden flex-1 overflow-auto flex items-center justify-center p-4 relative">
+                <!-- Dynamic content injected here -->
+            </div>
+
+            <!-- 3. Drawing Studio Container (For "新增空白影像") -->
+            <div id="drawingStudio" class="hidden flex-1 flex flex-col overflow-hidden">
+                <!-- Drawing Sub-Toolbar -->
+                <div class="bg-white dark:bg-macos-sidebar border-b border-gray-200 dark:border-macos-border px-4 py-2 flex flex-wrap items-center justify-between gap-2 z-10 shadow-sm">
+                    <!-- Tools -->
+                    <div class="flex items-center space-x-1 bg-gray-100 dark:bg-gray-800 p-1 rounded-xl">
+                        <button class="draw-tool-btn active px-3 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-1.5 bg-white dark:bg-gray-700 shadow-sm text-blue-600 dark:text-blue-400" data-tool="brush" title="畫筆">
+                            <i class="fa-solid fa-paintbrush"></i><span class="hidden sm:inline">畫筆</span>
+                        </button>
+                        <button class="draw-tool-btn px-3 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-1.5 hover:bg-white/60 dark:hover:bg-gray-700/60" data-tool="highlighter" title="螢光筆">
+                            <i class="fa-solid fa-highlighter"></i><span class="hidden sm:inline">螢光筆</span>
+                        </button>
+                        <button class="draw-tool-btn px-3 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-1.5 hover:bg-white/60 dark:hover:bg-gray-700/60" data-tool="line" title="直線">
+                            <i class="fa-solid fa-slash"></i><span class="hidden sm:inline">直線</span>
+                        </button>
+                        <button class="draw-tool-btn px-3 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-1.5 hover:bg-white/60 dark:hover:bg-gray-700/60" data-tool="rect" title="矩形">
+                            <i class="fa-regular fa-square"></i><span class="hidden sm:inline">矩形</span>
+                        </button>
+                        <button class="draw-tool-btn px-3 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-1.5 hover:bg-white/60 dark:hover:bg-gray-700/60" data-tool="circle" title="圓形">
+                            <i class="fa-regular fa-circle"></i><span class="hidden sm:inline">圓形</span>
+                        </button>
+                        <button class="draw-tool-btn px-3 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-1.5 hover:bg-white/60 dark:hover:bg-gray-700/60" data-tool="text" title="文字標註">
+                            <i class="fa-solid fa-font"></i><span class="hidden sm:inline">文字</span>
+                        </button>
+                        <button class="draw-tool-btn px-3 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-1.5 hover:bg-white/60 dark:hover:bg-gray-700/60" data-tool="eraser" title="橡皮擦">
+                            <i class="fa-solid fa-eraser"></i><span class="hidden sm:inline">橡皮擦</span>
+                        </button>
+                    </div>
+
+                    <!-- Color & Size -->
+                    <div class="flex items-center space-x-3">
+                        <!-- Quick Swatches -->
+                        <div class="flex items-center space-x-1">
+                            <button class="color-swatch w-5 h-5 rounded-full bg-black border-2 border-blue-500 scale-110 transition" data-color="#000000"></button>
+                            <button class="color-swatch w-5 h-5 rounded-full bg-red-500 border border-gray-300 transition" data-color="#ef4444"></button>
+                            <button class="color-swatch w-5 h-5 rounded-full bg-blue-500 border border-gray-300 transition" data-color="#3b82f6"></button>
+                            <button class="color-swatch w-5 h-5 rounded-full bg-emerald-500 border border-gray-300 transition" data-color="#10b981"></button>
+                            <button class="color-swatch w-5 h-5 rounded-full bg-amber-400 border border-gray-300 transition" data-color="#fbbf24"></button>
+                            <input type="color" id="customColorPicker" value="#000000" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent" title="自訂顏色">
+                        </div>
+
+                        <div class="h-4 w-[1px] bg-gray-300 dark:bg-gray-600"></div>
+
+                        <!-- Brush Size -->
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-circle text-[6px] text-gray-500"></i>
+                            <input type="range" id="brushSizeSlider" min="1" max="50" value="4" class="w-20 sm:w-24 accent-blue-500 cursor-pointer">
+                            <span id="brushSizeLabel" class="text-xs font-mono w-7">4px</span>
+                        </div>
+                    </div>
+
+                    <!-- Canvas History & Actions -->
+                    <div class="flex items-center space-x-1.5">
+                        <button id="canvasUndoBtn" class="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-xs" title="復原 (Undo)">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                        <button id="canvasRedoBtn" class="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-xs" title="重做 (Redo)">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                        <button id="canvasClearBtn" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 text-xs font-medium" title="清空畫布">
+                            清空
+                        </button>
+                        <button id="saveCanvasToFilesBtn" class="px-3 py-1.5 rounded-lg bg-blue-500 hover:bg-blue-600 text-white text-xs font-medium shadow-sm flex items-center space-x-1">
+                            <i class="fa-solid fa-check"></i>
+                            <span>儲存至列表</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Scrollable Canvas Workspace -->
+                <div id="canvasWrapper" class="flex-1 overflow-auto flex items-center justify-center p-6 bg-gray-300/60 dark:bg-[#121212] relative">
+                    <div class="relative shadow-2xl bg-checkerboard rounded-sm overflow-hidden" id="canvasContainer">
+                        <canvas id="mainDrawCanvas" class="cursor-crosshair block touch-none"></canvas>
+                        <!-- Overlay preview canvas for shapes (line, rect, circle) -->
+                        <canvas id="tempDrawCanvas" class="absolute top-0 left-0 pointer-events-none block"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Full-Window Drag & Drop Overlay -->
+        <div id="dropOverlay" class="hidden fixed inset-0 bg-blue-600/20 dark:bg-blue-500/20 backdrop-blur-sm z-50 border-4 border-dashed border-blue-500 flex items-center justify-center pointer-events-none">
+            <div class="bg-white dark:bg-macos-sidebar px-8 py-6 rounded-2xl shadow-2xl flex flex-col items-center animate-bounce">
+                <i class="fa-solid fa-file-import text-5xl text-blue-500 mb-3"></i>
+                <h2 class="text-xl font-bold">放開滑鼠以開啟檔案</h2>
+                <p class="text-xs text-gray-500 mt-1">支援批次拖放多個不同格式檔案</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 1: New Blank Image Settings -->
+    <div id="newCanvasModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-macos-sidebar rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-200 dark:border-macos-border">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold flex items-center space-x-2">
+                    <i class="fa-solid fa-paintbrush text-blue-500"></i>
+                    <span>建立空白影像 / 畫布</span>
+                </h3>
+                <button onclick="closeNewCanvasModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">文件名稱</label>
+                    <input type="text" id="newCanvasName" value="未命名繪圖" class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">預設尺寸</label>
+                    <select id="canvasPresetSelect" class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:border-blue-500">
+                        <option value="800x600">標準畫布 (800 × 600 px)</option>
+                        <option value="1280x720">HD 寬螢幕 (1280 × 720 px)</option>
+                        <option value="794x1123">A4 直向文件 (794 × 1123 px)</option>
+                        <option value="1123x794">A4 橫向文件 (1123 × 794 px)</option>
+                        <option value="1080x1080">正方形社群貼文 (1080 × 1080 px)</option>
+                        <option value="custom">自訂尺寸...</option>
+                    </select>
+                </div>
+
+                <div id="customDimensionsRow" class="hidden grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">寬度 (px)</label>
+                        <input type="number" id="customWidth" value="800" min="50" max="4000" class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">高度 (px)</label>
+                        <input type="number" id="customHeight" value="600" min="50" max="4000" class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">背景底色</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="canvasBg" value="#ffffff" checked class="peer sr-only">
+                            <div class="p-2.5 rounded-lg border border-gray-300 dark:border-gray-600 peer-checked:border-blue-500 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-900/30 flex items-center justify-center space-x-2 text-xs font-medium">
+                                <span class="w-4 h-4 rounded-full bg-white border border-gray-400"></span>
+                                <span>純白紙張</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="canvasBg" value="transparent" class="peer sr-only">
+                            <div class="p-2.5 rounded-lg border border-gray-300 dark:border-gray-600 peer-checked:border-blue-500 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-900/30 flex items-center justify-center space-x-2 text-xs font-medium">
+                                <span class="w-4 h-4 rounded-full bg-checkerboard border border-gray-400"></span>
+                                <span>透明圖層</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="canvasBg" value="#1e1e1e" class="peer sr-only">
+                            <div class="p-2.5 rounded-lg border border-gray-300 dark:border-gray-600 peer-checked:border-blue-500 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-900/30 flex items-center justify-center space-x-2 text-xs font-medium">
+                                <span class="w-4 h-4 rounded-full bg-[#1e1e1e] border border-gray-500"></span>
+                                <span>深色黑板</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end space-x-2">
+                <button onclick="closeNewCanvasModal()" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">取消</button>
+                <button id="createCanvasConfirmBtn" class="px-5 py-2 rounded-lg text-sm font-medium bg-blue-500 hover:bg-blue-600 text-white shadow">建立並開始繪圖</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Document Scanner (Auto Edge Tracking + 4-Corner Manual Perspective Crop) -->
+    <div id="scannerModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-macos-sidebar rounded-2xl max-w-3xl w-full p-6 shadow-2xl border border-gray-200 dark:border-macos-border flex flex-col max-h-[92vh]">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-expand text-emerald-500 text-lg"></i>
+                    <h3 class="text-lg font-bold" id="scannerModalTitle">智慧文件掃描器</h3>
+                    <span id="autoDetectBadge" class="hidden text-[11px] bg-emerald-500/20 text-emerald-500 border border-emerald-500/40 px-2 py-0.5 rounded-full font-medium">
+                        <i class="fa-solid fa-crosshairs mr-1"></i>自動追蹤中
+                    </span>
+                </div>
+                <button onclick="closeScannerModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- STEP 1: Camera Capture / Image Import Viewport -->
+            <div id="scannerStepCapture" class="flex flex-col flex-1 overflow-hidden">
+                <div class="relative bg-gray-950 rounded-xl overflow-hidden aspect-video flex items-center justify-center border border-gray-700 mb-4">
+                    <!-- Live Camera Video -->
+                    <video id="scannerVideo" autoplay playsinline class="hidden w-full h-full object-contain"></video>
+                    <!-- Live Auto-Tracking Overlay Canvas -->
+                    <canvas id="scannerTrackOverlay" class="hidden absolute inset-0 w-full h-full pointer-events-none"></canvas>
+                    
+                    <!-- Fallback / Camera Placeholder -->
+                    <div id="scannerPlaceholder" class="text-center p-6 text-gray-300 flex flex-col items-center">
+                        <i class="fa-solid fa-camera text-5xl text-emerald-400 mb-3"></i>
+                        <p class="text-sm font-medium mb-1">相機尚未啟動</p>
+                        <p class="text-xs text-gray-400 max-w-sm">啟動相機進行即時文件自動邊緣追蹤，或直接匯入現有文件照片進行四角校正。</p>
+                    </div>
+                </div>
+
+                <!-- Capture Controls -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-gray-50 dark:bg-gray-800/60 p-3 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center space-x-2">
+                        <button id="startCameraBtn" class="px-3.5 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-xs font-semibold flex items-center space-x-1.5 transition">
+                            <i class="fa-solid fa-video text-emerald-500"></i>
+                            <span>啟動相機</span>
+                        </button>
+                        <button onclick="document.getElementById('scanImageUploadInput').click()" class="px-3.5 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-xs font-semibold flex items-center space-x-1.5 transition">
+                            <i class="fa-solid fa-image text-blue-500"></i>
+                            <span>匯入照片掃描</span>
+                        </button>
+                        <input type="file" id="scanImageUploadInput" accept="image/*" class="hidden">
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <button onclick="closeScannerModal()" class="px-4 py-2 rounded-lg text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700">取消</button>
+                        <button id="captureScanBtn" class="hidden px-5 py-2 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-600 text-white shadow flex items-center space-x-2 transition">
+                            <i class="fa-solid fa-camera"></i>
+                            <span>拍攝並進入四角校正</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: Manual 4-Corner Perspective Adjustment & Filter -->
+            <div id="scannerStepCrop" class="hidden flex-col flex-1 overflow-hidden">
+                <p class="text-xs text-gray-500 dark:text-gray-400 mb-2 flex items-center justify-between">
+                    <span><i class="fa-solid fa-hand-pointer text-emerald-500 mr-1"></i>請拖曳畫面上的 <strong>4 個綠色控制點</strong> 對齊文件四個角落</span>
+                    <button id="autoDetectCornersBtn" class="text-emerald-600 dark:text-emerald-400 hover:underline font-medium">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>重新自動偵測邊緣
+                    </button>
+                </p>
+
+                <!-- Interactive 4-Corner Canvas Container -->
+                <div class="relative bg-gray-950 rounded-xl overflow-hidden flex-1 min-h-[300px] max-h-[55vh] flex items-center justify-center border border-gray-700 mb-4 select-none">
+                    <canvas id="cropCornerCanvas" class="max-w-full max-h-full block touch-none cursor-grab"></canvas>
+                </div>
+
+                <!-- Filter & Save Controls -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-gray-50 dark:bg-gray-800/60 p-3 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs font-semibold text-gray-500">色彩增強：</span>
+                        <select id="scanFilterSelect" class="px-2.5 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-xs font-medium">
+                            <option value="doc-bw">文件黑白增強 (高對比去陰影)</option>
+                            <option value="grayscale">灰階文件</option>
+                            <option value="color">全彩原色校正</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <button id="retakeScanBtn" class="px-3.5 py-2 rounded-lg text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700">
+                            <i class="fa-solid fa-arrow-left mr-1"></i>重新拍攝
+                        </button>
+                        <button id="confirmPerspectiveSaveBtn" class="px-5 py-2 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-600 text-white shadow flex items-center space-x-2">
+                            <i class="fa-solid fa-check"></i>
+                            <span>拉直並儲存文件</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification (No alert() used!) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+    <script>
+        /**
+         * Universal Preview & Document Studio
+         * Core Application Logic
+         */
+
+        // --- Application State ---
+        const state = {
+            files: [], // Array of { id, name, type, size, category, content, url, blob, createdAt }
+            activeFileId: null,
+            zoom: 1,
+            rotation: 0,
+            cameraStream: null
+        };
+
+        // --- DOM Elements ---
+        const fileInput = document.getElementById('fileInput');
+        const fileListEl = document.getElementById('fileList');
+        const fileCountEl = document.getElementById('fileCount');
+        const emptySidebarHint = document.getElementById('emptySidebarHint');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        
+        const welcomeView = document.getElementById('welcomeView');
+        const previewContainer = document.getElementById('previewContainer');
+        const drawingStudio = document.getElementById('drawingStudio');
+        
+        const headerFileName = document.getElementById('headerFileName');
+        const headerFileMeta = document.getElementById('headerFileMeta');
+        const viewerControls = document.getElementById('viewerControls');
+        const exportBtn = document.getElementById('exportBtn');
+        const dropOverlay = document.getElementById('dropOverlay');
+
+        // --- Utility: Toast Message System ---
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-gray-800 text-white border-gray-700',
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                error: 'bg-red-600 text-white border-red-500',
+                warning: 'bg-amber-500 text-white border-amber-400'
+            };
+            const icons = {
+                info: 'fa-circle-info',
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                warning: 'fa-triangle-exclamation'
+            };
+
+            toast.className = `${colors[type]} border px-4 py-3 rounded-xl shadow-lg flex items-center space-x-2.5 text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span>${message}</span>`;
+            
+            document.getElementById('toastContainer').appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- Utility: Format Bytes ---
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // --- Theme & Sidebar Toggles ---
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+
+        document.getElementById('toggleSidebarBtn').addEventListener('click', () => {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('hidden');
+        });
+
+        // --- Global Drag & Drop Handling ---
+        let dragCounter = 0;
+
+        window.addEventListener('dragenter', (e) => {
+            e.preventDefault();
+            dragCounter++;
+            dropOverlay.classList.remove('hidden');
+        });
+
+        window.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dragCounter--;
+            if (dragCounter === 0) {
+                dropOverlay.classList.add('hidden');
+            }
+        });
+
+        window.addEventListener('dragover', (e) => {
+            e.preventDefault();
+        });
+
+        window.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dragCounter = 0;
+            dropOverlay.classList.add('hidden');
+            
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                handleFiles(e.dataTransfer.files);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                handleFiles(e.target.files);
+                fileInput.value = ''; // reset
+            }
+        });
+
+        // --- File Categorization & Processing ---
+        function categorizeFile(file) {
+            const ext = file.name.split('.').pop().toLowerCase();
+            const mime = file.type;
+
+            if (mime.startsWith('image/') || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'ico'].includes(ext)) {
+                return { category: 'image', icon: 'fa-file-image text-purple-500' };
+            }
+            if (mime === 'application/pdf' || ext === 'pdf') {
+                return { category: 'pdf', icon: 'fa-file-pdf text-red-500' };
+            }
+            if (mime.startsWith('video/') || ['mp4', 'webm', 'ogg', 'mov'].includes(ext)) {
+                return { category: 'video', icon: 'fa-file-video text-pink-500' };
+            }
+            if (mime.startsWith('audio/') || ['mp3', 'wav', 'ogg', 'm4a', 'flac'].includes(ext)) {
+                return { category: 'audio', icon: 'fa-file-audio text-amber-500' };
+            }
+            if (['xlsx', 'xls', 'csv', 'ods'].includes(ext)) {
+                return { category: 'spreadsheet', icon: 'fa-file-excel text-emerald-600' };
+            }
+            if (['docx'].includes(ext)) {
+                return { category: 'docx', icon: 'fa-file-word text-blue-600' };
+            }
+            if (['md', 'markdown'].includes(ext)) {
+                return { category: 'markdown', icon: 'fa-brands fa-markdown text-sky-500' };
+            }
+            if (['json'].includes(ext)) {
+                return { category: 'json', icon: 'fa-file-code text-yellow-500' };
+            }
+            if (['js', 'ts', 'jsx', 'tsx', 'html', 'css', 'py', 'java', 'c', 'cpp', 'cs', 'go', 'rs', 'php', 'rb', 'sql', 'xml', 'yaml', 'yml', 'sh'].includes(ext)) {
+                return { category: 'code', icon: 'fa-file-code text-indigo-500' };
+            }
+            if (mime.startsWith('text/') || ['txt', 'log', 'ini', 'env', 'conf'].includes(ext)) {
+                return { category: 'text', icon: 'fa-file-lines text-gray-500' };
+            }
+            return { category: 'unknown', icon: 'fa-file text-gray-400' };
+        }
+
+        async function handleFiles(fileList) {
+            let lastAddedId = null;
+
+            for (const file of fileList) {
+                const id = 'file_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+                const { category, icon } = categorizeFile(file);
+                const url = URL.createObjectURL(file);
+
+                const fileObj = {
+                    id,
+                    name: file.name,
+                    size: file.size,
+                    type: file.type || '未知格式',
+                    category,
+                    icon,
+                    url,
+                    rawFile: file,
+                    isEditableCanvas: false
+                };
+
+                state.files.push(fileObj);
+                lastAddedId = id;
+            }
+
+            renderSidebar();
+            if (lastAddedId) {
+                selectFile(lastAddedId);
+                showToast(`已載入 ${fileList.length} 個檔案`, 'success');
+            }
+        }
+
+        // --- Sidebar Rendering ---
+        function renderSidebar() {
+            fileCountEl.textContent = state.files.length;
+            
+            if (state.files.length === 0) {
+                emptySidebarHint.classList.remove('hidden');
+                clearAllBtn.classList.add('hidden');
+                fileListEl.innerHTML = '';
+                fileListEl.appendChild(emptySidebarHint);
+                return;
+            }
+
+            emptySidebarHint.classList.add('hidden');
+            clearAllBtn.classList.remove('hidden');
+            fileListEl.innerHTML = '';
+
+            state.files.forEach(file => {
+                const isActive = file.id === state.activeFileId;
+                const item = document.createElement('div');
+                item.className = `group flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition ${
+                    isActive 
+                    ? 'bg-blue-500 text-white shadow-sm' 
+                    : 'hover:bg-gray-200/70 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300'
+                }`;
+
+                item.innerHTML = `
+                    <div class="flex items-center space-x-2.5 min-w-0 flex-1" onclick="selectFile('${file.id}')">
+                        <div class="w-8 h-8 rounded-lg ${isActive ? 'bg-white/20' : 'bg-white dark:bg-gray-700'} flex items-center justify-center shrink-0 shadow-xs">
+                            <i class="fa-solid ${isActive ? file.icon.replace(/text-\S+/, 'text-white') : file.icon}"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-semibold truncate">${file.name}</p>
+                            <p class="text-[10px] ${isActive ? 'text-blue-100' : 'text-gray-400'} truncate">${formatBytes(file.size)}</p>
+                        </div>
+                    </div>
+                    <button onclick="removeFile('${file.id}', event)" class="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-black/10 transition ml-1" title="移除">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                `;
+                fileListEl.appendChild(item);
+            });
+        }
+
+        function removeFile(id, event) {
+            if (event) event.stopPropagation();
+            const idx = state.files.findIndex(f => f.id === id);
+            if (idx > -1) {
+                if (state.files[idx].url) URL.revokeObjectURL(state.files[idx].url);
+                state.files.splice(idx, 1);
+            }
+
+            if (state.activeFileId === id) {
+                if (state.files.length > 0) {
+                    selectFile(state.files[state.files.length - 1].id);
+                } else {
+                    resetToWelcome();
+                }
+            }
+            renderSidebar();
+        }
+
+        clearAllBtn.addEventListener('click', () => {
+            state.files.forEach(f => { if (f.url) URL.revokeObjectURL(f.url); });
+            state.files = [];
+            resetToWelcome();
+            renderSidebar();
+        });
+
+        function resetToWelcome() {
+            state.activeFileId = null;
+            welcomeView.classList.remove('hidden');
+            previewContainer.classList.add('hidden');
+            drawingStudio.classList.add('hidden');
+            viewerControls.classList.add('hidden');
+            exportBtn.classList.add('hidden');
+            headerFileName.textContent = '未選擇檔案';
+            headerFileMeta.textContent = '拖放任何檔案至此視窗以預覽';
+        }
+
+        // --- Select & Render File Preview ---
+        async function selectFile(id) {
+            const file = state.files.find(f => f.id === id);
+            if (!file) return;
+
+            state.activeFileId = id;
+            state.zoom = 1;
+            state.rotation = 0;
+            updateZoomLabel();
+            renderSidebar();
+
+            // Update Header
+            headerFileName.textContent = file.name;
+            headerFileMeta.textContent = `${file.category.toUpperCase()} • ${formatBytes(file.size)}`;
+            exportBtn.classList.remove('hidden');
+            exportBtn.classList.add('flex');
+
+            // Hide welcome & drawing studio
+            welcomeView.classList.add('hidden');
+            drawingStudio.classList.add('hidden');
+            previewContainer.classList.remove('hidden');
+            previewContainer.innerHTML = '<div class="flex flex-col items-center text-gray-400"><i class="fa-solid fa-spinner fa-spin text-3xl mb-2"></i><span class="text-xs">正在解析檔案...</span></div>';
+
+            // Show/Hide image zoom controls
+            if (file.category === 'image') {
+                viewerControls.classList.remove('hidden');
+                viewerControls.classList.add('flex');
+            } else {
+                viewerControls.classList.add('hidden');
+                viewerControls.classList.remove('flex');
+            }
+
+            // Render based on category
+            try {
+                switch (file.category) {
+                    case 'image':
+                        renderImagePreview(file);
+                        break;
+                    case 'pdf':
+                        renderPdfPreview(file);
+                        break;
+                    case 'video':
+                        renderVideoPreview(file);
+                        break;
+                    case 'audio':
+                        renderAudioPreview(file);
+                        break;
+                    case 'spreadsheet':
+                        await renderSpreadsheetPreview(file);
+                        break;
+                    case 'docx':
+                        await renderDocxPreview(file);
+                        break;
+                    case 'markdown':
+                        await renderMarkdownPreview(file);
+                        break;
+                    case 'json':
+                    case 'code':
+                    case 'text':
+                        await renderTextCodePreview(file);
+                        break;
+                    default:
+                        renderUnsupportedPreview(file);
+                }
+            } catch (err) {
+                console.error(err);
+                previewContainer.innerHTML = `
+                    <div class="text-center p-8 bg-white dark:bg-macos-sidebar rounded-2xl shadow max-w-md">
+                        <i class="fa-solid fa-triangle-exclamation text-4xl text-red-500 mb-3"></i>
+                        <h3 class="font-bold mb-1">無法預覽此檔案</h3>
+                        <p class="text-xs text-gray-500 mb-4">${err.message || '檔案可能已損毀或格式不受支援'}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // --- Specific Format Renderers ---
+
+        function renderImagePreview(file) {
+            previewContainer.innerHTML = `
+                <div class="w-full h-full flex items-center justify-center overflow-auto p-4">
+                    <img id="previewImageTarget" src="${file.url}" alt="${file.name}" 
+                         class="max-w-full max-h-full object-contain shadow-xl rounded transition-transform duration-150 bg-checkerboard"
+                         style="transform: scale(${state.zoom}) rotate(${state.rotation}deg);">
+                </div>
+            `;
+        }
+
+        function renderPdfPreview(file) {
+            previewContainer.innerHTML = `
+                <iframe src="${file.url}" class="w-full h-full rounded-xl shadow-lg bg-white border-0"></iframe>
+            `;
+        }
+
+        function renderVideoPreview(file) {
+            previewContainer.innerHTML = `
+                <div class="max-w-4xl w-full bg-black rounded-2xl overflow-hidden shadow-2xl">
+                    <video src="${file.url}" controls autoplay class="w-full max-h-[80vh] mx-auto"></video>
+                </div>
+            `;
+        }
+
+        function renderAudioPreview(file) {
+            previewContainer.innerHTML = `
+                <div class="bg-white dark:bg-macos-sidebar p-8 rounded-2xl shadow-xl border border-gray-200 dark:border-macos-border max-w-md w-full text-center">
+                    <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-amber-500 to-pink-500 text-white flex items-center justify-center mx-auto mb-5 text-4xl shadow-lg animate-pulse">
+                        <i class="fa-solid fa-music"></i>
+                    </div>
+                    <h3 class="font-bold text-base mb-1 truncate">${file.name}</h3>
+                    <p class="text-xs text-gray-400 mb-6">${formatBytes(file.size)}</p>
+                    <audio src="${file.url}" controls autoplay class="w-full"></audio>
+                </div>
+            `;
+        }
+
+        async function renderSpreadsheetPreview(file) {
+            const arrayBuffer = await file.rawFile.arrayBuffer();
+            const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+            const firstSheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[firstSheetName];
+            const htmlTable = XLSX.utils.sheet_to_html(worksheet, { editable: false });
+
+            previewContainer.innerHTML = `
+                <div class="w-full h-full bg-white dark:bg-macos-sidebar rounded-xl shadow-lg overflow-auto p-6 border border-gray-200 dark:border-macos-border">
+                    <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-200 dark:border-gray-700">
+                        <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400"><i class="fa-solid fa-table mr-1"></i>工作表：${firstSheetName}</span>
+                        <span class="text-xs text-gray-400">共 ${workbook.SheetNames.length} 個工作表</span>
+                    </div>
+                    <div class="prose-preview overflow-x-auto text-xs">
+                        ${htmlTable}
+                    </div>
+                </div>
+            `;
+        }
+
+        async function renderDocxPreview(file) {
+            const arrayBuffer = await file.rawFile.arrayBuffer();
+            const result = await mammoth.convertToHtml({ arrayBuffer });
+            previewContainer.innerHTML = `
+                <div class="w-full h-full overflow-y-auto p-4 sm:p-8 flex justify-center">
+                    <div class="bg-white dark:bg-macos-sidebar text-gray-800 dark:text-gray-200 max-w-3xl w-full p-8 sm:p-12 rounded-xl shadow-xl border border-gray-200 dark:border-macos-border prose-preview">
+                        ${result.value || '<p class="text-gray-400 italic">（空白文件）</p>'}
+                    </div>
+                </div>
+            `;
+        }
+
+        async function renderMarkdownPreview(file) {
+            const text = await file.rawFile.text();
+            const parsedHtml = marked.parse(text);
+            previewContainer.innerHTML = `
+                <div class="w-full h-full overflow-y-auto p-4 sm:p-8 flex justify-center">
+                    <div class="bg-white dark:bg-macos-sidebar max-w-3xl w-full p-8 rounded-xl shadow-xl border border-gray-200 dark:border-macos-border prose-preview">
+                        ${parsedHtml}
+                    </div>
+                </div>
+            `;
+            previewContainer.querySelectorAll('pre code').forEach((el) => hljs.highlightElement(el));
+        }
+
+        async function renderTextCodePreview(file) {
+            let text = await file.rawFile.text();
+            if (file.category === 'json') {
+                try {
+                    text = JSON.stringify(JSON.parse(text), null, 2);
+                } catch (e) { /* keep original if invalid JSON */ }
+            }
+
+            const escapedText = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            previewContainer.innerHTML = `
+                <div class="w-full h-full bg-[#0d1117] text-gray-200 rounded-xl shadow-xl overflow-auto p-4 sm:p-6 font-mono text-xs sm:text-sm border border-gray-800">
+                    <pre><code class="${file.category === 'text' ? 'plaintext' : ''}">${escapedText}</code></pre>
+                </div>
+            `;
+            if (file.category !== 'text') {
+                const codeBlock = previewContainer.querySelector('code');
+                hljs.highlightElement(codeBlock);
+            }
+        }
+
+        function renderUnsupportedPreview(file) {
+            // Try reading first 2KB as hex/text dump
+            previewContainer.innerHTML = `
+                <div class="bg-white dark:bg-macos-sidebar p-8 rounded-2xl shadow-xl border border-gray-200 dark:border-macos-border max-w-md w-full text-center">
+                    <div class="w-20 h-20 rounded-2xl bg-gray-100 dark:bg-gray-800 text-gray-500 flex items-center justify-center mx-auto mb-4 text-4xl">
+                        <i class="fa-solid fa-file-zipper"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-1 break-all">${file.name}</h3>
+                    <p class="text-xs text-gray-500 mb-4">MIME 類型：${file.type} • 大小：${formatBytes(file.size)}</p>
+                    <p class="text-xs text-gray-400 mb-6 bg-gray-50 dark:bg-gray-800/60 p-3 rounded-lg">
+                        此二進位或特殊封裝格式無法直接視覺化渲染，但您可以透過右上角「匯出」按鈕下載保存。
+                    </p>
+                </div>
+            `;
+        }
+
+        // --- Image Zoom & Rotate Controls ---
+        function updateZoomLabel() {
+            document.getElementById('zoomLevelText').textContent = Math.round(state.zoom * 100) + '%';
+            const img = document.getElementById('previewImageTarget');
+            if (img) {
+                img.style.transform = `scale(${state.zoom}) rotate(${state.rotation}deg)`;
+            }
+        }
+
+        document.getElementById('zoomInBtn').addEventListener('click', () => {
+            state.zoom = Math.min(state.zoom + 0.25, 4);
+            updateZoomLabel();
+        });
+
+        document.getElementById('zoomOutBtn').addEventListener('click', () => {
+            state.zoom = Math.max(state.zoom - 0.25, 0.25);
+            updateZoomLabel();
+        });
+
+        document.getElementById('rotateBtn').addEventListener('click', () => {
+            state.rotation = (state.rotation + 90) % 360;
+            updateZoomLabel();
+        });
+
+        // --- Export / Download Current File ---
+        exportBtn.addEventListener('click', () => {
+            const file = state.files.find(f => f.id === state.activeFileId);
+            if (!file) return;
+
+            const a = document.createElement('a');
+            a.href = file.url;
+            a.download = file.name;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast(`已開始下載：${file.name}`, 'success');
+        });
+
+
+        // =========================================================================
+        // FEATURE 2: NEW BLANK IMAGE & DRAWING STUDIO ("建立文件 / 新增空白影像")
+        // =========================================================================
+        const newCanvasModal = document.getElementById('newCanvasModal');
+        const canvasPresetSelect = document.getElementById('canvasPresetSelect');
+        const customDimensionsRow = document.getElementById('customDimensionsRow');
+        
+        const mainCanvas = document.getElementById('mainDrawCanvas');
+        const tempCanvas = document.getElementById('tempDrawCanvas');
+        const ctx = mainCanvas.getContext('2d', { willReadFrequently: true });
+        const tempCtx = tempCanvas.getContext('2d');
+
+        let drawState = {
+            tool: 'brush',
+            color: '#000000',
+            size: 4,
+            isDrawing: false,
+            startX: 0,
+            startY: 0,
+            history: [],
+            historyStep: -1,
+            docName: '未命名繪圖.png'
+        };
+
+        function openNewCanvasModal() {
+            newCanvasModal.classList.remove('hidden');
+        }
+        function closeNewCanvasModal() {
+            newCanvasModal.classList.add('hidden');
+        }
+
+        document.getElementById('newCanvasBtn').addEventListener('click', openNewCanvasModal);
+
+        canvasPresetSelect.addEventListener('change', (e) => {
+            if (e.target.value === 'custom') {
+                customDimensionsRow.classList.remove('hidden');
+            } else {
+                customDimensionsRow.classList.add('hidden');
+            }
+        });
+
+        document.getElementById('createCanvasConfirmBtn').addEventListener('click', () => {
+            let width = 800, height = 600;
+            const preset = canvasPresetSelect.value;
+            if (preset === 'custom') {
+                width = parseInt(document.getElementById('customWidth').value) || 800;
+                height = parseInt(document.getElementById('customHeight').value) || 600;
+            } else {
+                [width, height] = preset.split('x').map(Number);
+            }
+
+            const bgVal = document.querySelector('input[name="canvasBg"]:checked').value;
+            let rawName = document.getElementById('newCanvasName').value.trim() || '未命名繪圖';
+            if (!rawName.toLowerCase().endsWith('.png')) rawName += '.png';
+            drawState.docName = rawName;
+
+            initDrawingCanvas(width, height, bgVal);
+            closeNewCanvasModal();
+        });
+
+        function initDrawingCanvas(width, height, bgColor) {
+            // Switch views
+            welcomeView.classList.add('hidden');
+            previewContainer.classList.add('hidden');
+            viewerControls.classList.add('hidden');
+            exportBtn.classList.add('hidden');
+            drawingStudio.classList.remove('hidden');
+
+            headerFileName.textContent = drawState.docName + ' (編輯中)';
+            headerFileMeta.textContent = `${width} × ${height} px • 繪圖模式`;
+
+            // Set dimensions
+            mainCanvas.width = width;
+            mainCanvas.height = height;
+            tempCanvas.width = width;
+            tempCanvas.height = height;
+
+            // Fill background
+            ctx.clearRect(0, 0, width, height);
+            if (bgColor !== 'transparent') {
+                ctx.fillStyle = bgColor;
+                ctx.fillRect(0, 0, width, height);
+            }
+
+            // Reset history
+            drawState.history = [];
+            drawState.historyStep = -1;
+            saveCanvasHistory();
+            showToast('已建立空白畫布，可以開始繪圖！', 'info');
+        }
+
+        // Drawing Tool Selection
+        document.querySelectorAll('.draw-tool-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.draw-tool-btn').forEach(b => {
+                    b.classList.remove('active', 'bg-white', 'dark:bg-gray-700', 'shadow-sm', 'text-blue-600', 'dark:text-blue-400');
+                });
+                btn.classList.add('active', 'bg-white', 'dark:bg-gray-700', 'shadow-sm', 'text-blue-600', 'dark:text-blue-400');
+                drawState.tool = btn.dataset.tool;
+            });
+        });
+
+        // Color Selection
+        document.querySelectorAll('.color-swatch').forEach(swatch => {
+            swatch.addEventListener('click', () => {
+                document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('border-2', 'border-blue-500', 'scale-110'));
+                swatch.classList.add('border-2', 'border-blue-500', 'scale-110');
+                drawState.color = swatch.dataset.color;
+                document.getElementById('customColorPicker').value = drawState.color;
+            });
+        });
+
+        document.getElementById('customColorPicker').addEventListener('input', (e) => {
+            drawState.color = e.target.value;
+        });
+
+        // Brush Size
+        document.getElementById('brushSizeSlider').addEventListener('input', (e) => {
+            drawState.size = parseInt(e.target.value);
+            document.getElementById('brushSizeLabel').textContent = drawState.size + 'px';
+        });
+
+        // Coordinates Helper (Mouse & Touch)
+        function getCanvasCoords(e) {
+            const rect = mainCanvas.getBoundingClientRect();
+            const scaleX = mainCanvas.width / rect.width;
+            const scaleY = mainCanvas.height / rect.height;
+
+            let clientX, clientY;
+            if (e.touches && e.touches.length > 0) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        function startDraw(e) {
+            if (e.cancelable) e.preventDefault();
+            const pos = getCanvasCoords(e);
+
+            // Text Tool Handling (Inline Input Overlay instead of prompt())
+            if (drawState.tool === 'text') {
+                spawnTextInputOnCanvas(pos.x, pos.y);
+                return;
+            }
+
+            drawState.isDrawing = true;
+            drawState.startX = pos.x;
+            drawState.startY = pos.y;
+
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            if (drawState.tool === 'brush' || drawState.tool === 'highlighter' || drawState.tool === 'eraser') {
+                ctx.beginPath();
+                ctx.moveTo(pos.x, pos.y);
+            }
+        }
+
+        function moveDraw(e) {
+            if (!drawState.isDrawing) return;
+            if (e.cancelable) e.preventDefault();
+            const pos = getCanvasCoords(e);
+
+            if (drawState.tool === 'brush') {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = 1.0;
+                ctx.strokeStyle = drawState.color;
+                ctx.lineWidth = drawState.size;
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+            } else if (drawState.tool === 'highlighter') {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = 0.25;
+                ctx.strokeStyle = drawState.color;
+                ctx.lineWidth = drawState.size * 3;
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+            } else if (drawState.tool === 'eraser') {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.globalAlpha = 1.0;
+                ctx.lineWidth = drawState.size * 2;
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+            } else {
+                // Shapes preview on tempCanvas
+                tempCtx.clearRect(0, 0, tempCanvas.width, tempCanvas.height);
+                tempCtx.strokeStyle = drawState.color;
+                tempCtx.lineWidth = drawState.size;
+                tempCtx.lineCap = 'round';
+
+                if (drawState.tool === 'line') {
+                    tempCtx.beginPath();
+                    tempCtx.moveTo(drawState.startX, drawState.startY);
+                    tempCtx.lineTo(pos.x, pos.y);
+                    tempCtx.stroke();
+                } else if (drawState.tool === 'rect') {
+                    tempCtx.strokeRect(drawState.startX, drawState.startY, pos.x - drawState.startX, pos.y - drawState.startY);
+                } else if (drawState.tool === 'circle') {
+                    const radius = Math.hypot(pos.x - drawState.startX, pos.y - drawState.startY);
+                    tempCtx.beginPath();
+                    tempCtx.arc(drawState.startX, drawState.startY, radius, 0, Math.PI * 2);
+                    tempCtx.stroke();
+                }
+            }
+        }
+
+        function endDraw(e) {
+            if (!drawState.isDrawing) return;
+            drawState.isDrawing = false;
+
+            // Commit shape from tempCanvas to mainCanvas
+            if (['line', 'rect', 'circle'].includes(drawState.tool)) {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = 1.0;
+                ctx.drawImage(tempCanvas, 0, 0);
+                tempCtx.clearRect(0, 0, tempCanvas.width, tempCanvas.height);
+            }
+
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = 1.0;
+            saveCanvasHistory();
+        }
+
+        // Inline Text Input on Canvas
+        function spawnTextInputOnCanvas(x, y) {
+            const container = document.getElementById('canvasContainer');
+            const rect = mainCanvas.getBoundingClientRect();
+            const cssX = (x / mainCanvas.width) * rect.width;
+            const cssY = (y / mainCanvas.height) * rect.height;
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.placeholder = '輸入文字後按 Enter...';
+            input.className = 'absolute z-30 bg-white/90 dark:bg-gray-800/90 border-2 border-blue-500 rounded px-2 py-1 text-sm outline-none shadow-lg';
+            input.style.left = `${cssX}px`;
+            input.style.top = `${cssY}px`;
+            input.style.color = drawState.color;
+
+            container.appendChild(input);
+            input.focus();
+
+            const commitText = () => {
+                const val = input.value.trim();
+                if (val) {
+                    const fontSize = Math.max(16, drawState.size * 4);
+                    ctx.font = `bold ${fontSize}px Inter, "Noto Sans TC", sans-serif`;
+                    ctx.fillStyle = drawState.color;
+                    ctx.fillText(val, x, y + fontSize * 0.8);
+                    saveCanvasHistory();
+                }
+                input.remove();
+            };
+
+            input.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter') commitText();
+                if (ev.key === 'Escape') input.remove();
+            });
+            input.addEventListener('blur', commitText);
+        }
+
+        // Canvas Event Listeners (Mouse + Touch)
+        mainCanvas.addEventListener('mousedown', startDraw);
+        mainCanvas.addEventListener('mousemove', moveDraw);
+        window.addEventListener('mouseup', endDraw);
+
+        mainCanvas.addEventListener('touchstart', startDraw, { passive: false });
+        mainCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+        window.addEventListener('touchend', endDraw);
+
+        // Undo / Redo / Clear
+        function saveCanvasHistory() {
+            drawState.historyStep++;
+            if (drawState.historyStep < drawState.history.length) {
+                drawState.history.length = drawState.historyStep;
+            }
+            drawState.history.push(mainCanvas.toDataURL());
+        }
+
+        document.getElementById('canvasUndoBtn').addEventListener('click', () => {
+            if (drawState.historyStep > 0) {
+                drawState.historyStep--;
+                restoreCanvasFromHistory();
+            }
+        });
+
+        document.getElementById('canvasRedoBtn').addEventListener('click', () => {
+            if (drawState.historyStep < drawState.history.length - 1) {
+                drawState.historyStep++;
+                restoreCanvasFromHistory();
+            }
+        });
+
+        function restoreCanvasFromHistory() {
+            const img = new Image();
+            img.onload = () => {
+                ctx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
+                ctx.drawImage(img, 0, 0);
+            };
+            img.src = drawState.history[drawState.historyStep];
+        }
+
+        document.getElementById('canvasClearBtn').addEventListener('click', () => {
+            ctx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
+            saveCanvasHistory();
+            showToast('已清空畫布', 'info');
+        });
+
+        // Save Canvas into Opened Files List
+        document.getElementById('saveCanvasToFilesBtn').addEventListener('click', () => {
+            mainCanvas.toBlob((blob) => {
+                const id = 'draw_' + Date.now();
+                const url = URL.createObjectURL(blob);
+                const newFile = {
+                    id,
+                    name: drawState.docName,
+                    size: blob.size,
+                    type: 'image/png',
+                    category: 'image',
+                    icon: 'fa-paintbrush text-blue-500',
+                    url,
+                    rawFile: blob
+                };
+
+                state.files.push(newFile);
+                renderSidebar();
+                selectFile(id);
+                showToast(`已儲存繪圖「${drawState.docName}」至檔案列表！`, 'success');
+            }, 'image/png');
+        });
+
+
+        // =========================================================================
+        // FEATURE 3: DOCUMENT SCANNER ("掃描文件")
+        // =========================================================================
+        // FEATURE 3: DOCUMENT SCANNER (AUTO TRACKING + 4-CORNER PERSPECTIVE WARP)
+        // =========================================================================
+        const scannerModal = document.getElementById('scannerModal');
+        const scannerStepCapture = document.getElementById('scannerStepCapture');
+        const scannerStepCrop = document.getElementById('scannerStepCrop');
+        const scannerVideo = document.getElementById('scannerVideo');
+        const scannerTrackOverlay = document.getElementById('scannerTrackOverlay');
+        const scannerPlaceholder = document.getElementById('scannerPlaceholder');
+        const captureScanBtn = document.getElementById('captureScanBtn');
+        const autoDetectBadge = document.getElementById('autoDetectBadge');
+        const cropCornerCanvas = document.getElementById('cropCornerCanvas');
+
+        let scannerState = {
+            trackingRaf: null,
+            detectedQuad: null, // [{x, y}, {x, y}, {x, y}, {x, y}] normalized 0..1 (TL, TR, BR, BL)
+            capturedImage: null, // HTMLCanvasElement holding full-res raw photo
+            corners: [], // Pixel coordinates on capturedImage: [TL, TR, BR, BL]
+            draggingIdx: -1
+        };
+
+        function openScannerModal() {
+            scannerModal.classList.remove('hidden');
+            switchScannerStep('capture');
+        }
+
+        function closeScannerModal() {
+            scannerModal.classList.add('hidden');
+            stopCameraStream();
+        }
+
+        function switchScannerStep(step) {
+            if (step === 'capture') {
+                scannerStepCapture.classList.remove('hidden');
+                scannerStepCrop.classList.add('hidden');
+                scannerStepCrop.classList.remove('flex');
+                document.getElementById('scannerModalTitle').textContent = '智慧文件掃描器';
+            } else {
+                scannerStepCapture.classList.add('hidden');
+                scannerStepCrop.classList.remove('hidden');
+                scannerStepCrop.classList.add('flex');
+                document.getElementById('scannerModalTitle').textContent = '調整文件四個角落';
+                stopTrackingLoop();
+            }
+        }
+
+        document.getElementById('scanDocBtn').addEventListener('click', openScannerModal);
+
+        function stopTrackingLoop() {
+            if (scannerState.trackingRaf) {
+                cancelAnimationFrame(scannerState.trackingRaf);
+                scannerState.trackingRaf = null;
+            }
+            autoDetectBadge.classList.add('hidden');
+        }
+
+        function stopCameraStream() {
+            stopTrackingLoop();
+            if (state.cameraStream) {
+                state.cameraStream.getTracks().forEach(track => track.stop());
+                state.cameraStream = null;
+            }
+            scannerVideo.classList.add('hidden');
+            scannerTrackOverlay.classList.add('hidden');
+            scannerPlaceholder.classList.remove('hidden');
+            captureScanBtn.classList.add('hidden');
+        }
+
+        // Start Real Webcam + Real-time Auto Edge Tracking
+        document.getElementById('startCameraBtn').addEventListener('click', async () => {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } 
+                });
+                state.cameraStream = stream;
+                scannerVideo.srcObject = stream;
+                scannerVideo.classList.remove('hidden');
+                scannerTrackOverlay.classList.remove('hidden');
+                scannerPlaceholder.classList.add('hidden');
+                captureScanBtn.classList.remove('hidden');
+                captureScanBtn.classList.add('flex');
+                autoDetectBadge.classList.remove('hidden');
+
+                scannerVideo.onloadedmetadata = () => {
+                    startLiveEdgeTracking();
+                };
+                showToast('相機已啟動，正在自動追蹤文件邊緣', 'success');
+            } catch (err) {
+                showToast('無法存取相機，您也可以直接點擊「匯入照片掃描」', 'warning');
+            }
+        });
+
+        // Fast Document Quad Edge Detector (works on both live video and static image)
+        function detectDocumentQuad(sourceEl, srcW, srcH) {
+            // Downsample for fast edge gradient analysis
+            const procW = 160;
+            const procH = Math.max(90, Math.round((srcH / srcW) * procW));
+            const tmpC = document.createElement('canvas');
+            tmpC.width = procW;
+            tmpC.height = procH;
+            const tCtx = tmpC.getContext('2d');
+            tCtx.drawImage(sourceEl, 0, 0, procW, procH);
+
+            const imgData = tCtx.getImageData(0, 0, procW, procH).data;
+            const gray = new Float32Array(procW * procH);
+            for (let i = 0; i < procW * procH; i++) {
+                const idx = i * 4;
+                gray[i] = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
+            }
+
+            // Compute edge magnitude & bright-paper score
+            // Look for strong outer boundary points in 4 quadrants
+            const cx = procW / 2;
+            const cy = procH / 2;
+            let bestTL = { score: 0, x: procW * 0.15, y: procH * 0.15 };
+            let bestTR = { score: 0, x: procW * 0.85, y: procH * 0.15 };
+            let bestBR = { score: 0, x: procW * 0.85, y: procH * 0.85 };
+            let bestBL = { score: 0, x: procW * 0.15, y: procH * 0.85 };
+
+            const marginX = Math.floor(procW * 0.06);
+            const marginY = Math.floor(procH * 0.06);
+
+            for (let y = marginY; y < procH - marginY; y++) {
+                for (let x = marginX; x < procW - marginX; x++) {
+                    const idx = y * procW + x;
+                    const gx = Math.abs(gray[idx + 1] - gray[idx - 1]);
+                    const gy = Math.abs(gray[idx + procW] - gray[idx - procW]);
+                    const edge = gx + gy;
+
+                    if (edge > 55) {
+                        // Distance from center rewards outer document corners
+                        const dist = Math.hypot(x - cx, y - cy);
+                        const score = edge * 0.6 + dist * 1.4;
+
+                        if (x < cx && y < cy && score > bestTL.score) bestTL = { score, x, y };
+                        else if (x >= cx && y < cy && score > bestTR.score) bestTR = { score, x, y };
+                        else if (x >= cx && y >= cy && score > bestBR.score) bestBR = { score, x, y };
+                        else if (x < cx && y >= cy && score > bestBL.score) bestBL = { score, x, y };
+                    }
+                }
+            }
+
+            // Validate reasonable quadrilateral area
+            const widthTop = bestTR.x - bestTL.x;
+            const widthBot = bestBR.x - bestBL.x;
+            const heightLeft = bestBL.y - bestTL.y;
+            const heightRight = bestBR.y - bestTR.y;
+
+            if (widthTop > procW * 0.25 && widthBot > procW * 0.25 && heightLeft > procH * 0.25 && heightRight > procH * 0.25) {
+                return [
+                    { x: bestTL.x / procW, y: bestTL.y / procH },
+                    { x: bestTR.x / procW, y: bestTR.y / procH },
+                    { x: bestBR.x / procW, y: bestBR.y / procH },
+                    { x: bestBL.x / procW, y: bestBL.y / procH }
+                ];
+            }
+
+            // Default fallback margin box if scene is low-contrast
+            return [
+                { x: 0.15, y: 0.12 },
+                { x: 0.85, y: 0.12 },
+                { x: 0.85, y: 0.88 },
+                { x: 0.15, y: 0.88 }
+            ];
+        }
+
+        // Smooth interpolation for live tracking overlay
+        function startLiveEdgeTracking() {
+            let smoothQuad = [
+                { x: 0.15, y: 0.12 },
+                { x: 0.85, y: 0.12 },
+                { x: 0.85, y: 0.88 },
+                { x: 0.15, y: 0.88 }
+            ];
+            let frameCount = 0;
+
+            function trackFrame() {
+                if (!state.cameraStream || scannerStepCapture.classList.contains('hidden')) return;
+
+                const vw = scannerVideo.videoWidth;
+                const vh = scannerVideo.videoHeight;
+                if (vw && vh) {
+                    if (scannerTrackOverlay.width !== vw || scannerTrackOverlay.height !== vh) {
+                        scannerTrackOverlay.width = vw;
+                        scannerTrackOverlay.height = vh;
+                    }
+
+                    // Run detection every 4 frames for smooth 60fps UI
+                    if (frameCount % 4 === 0) {
+                        const targetQuad = detectDocumentQuad(scannerVideo, vw, vh);
+                        for (let i = 0; i < 4; i++) {
+                            smoothQuad[i].x += (targetQuad[i].x - smoothQuad[i].x) * 0.35;
+                            smoothQuad[i].y += (targetQuad[i].y - smoothQuad[i].y) * 0.35;
+                        }
+                        scannerState.detectedQuad = smoothQuad.map(p => ({ ...p }));
+                    }
+                    frameCount++;
+
+                    // Draw live green tracking polygon
+                    const oCtx = scannerTrackOverlay.getContext('2d');
+                    oCtx.clearRect(0, 0, vw, vh);
+
+                    oCtx.beginPath();
+                    smoothQuad.forEach((pt, idx) => {
+                        const px = pt.x * vw;
+                        const py = pt.y * vh;
+                        if (idx === 0) oCtx.moveTo(px, py);
+                        else oCtx.lineTo(px, py);
+                    });
+                    oCtx.closePath();
+
+                    oCtx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+                    oCtx.fill();
+                    oCtx.lineWidth = Math.max(3, vw * 0.004);
+                    oCtx.strokeStyle = '#10b981';
+                    oCtx.stroke();
+
+                    // Corner dots
+                    smoothQuad.forEach(pt => {
+                        oCtx.beginPath();
+                        oCtx.arc(pt.x * vw, pt.y * vh, Math.max(6, vw * 0.008), 0, Math.PI * 2);
+                        oCtx.fillStyle = '#34d399';
+                        oCtx.fill();
+                    });
+                }
+
+                scannerState.trackingRaf = requestAnimationFrame(trackFrame);
+            }
+            trackFrame();
+        }
+
+        // Capture Frame from Camera -> Enter 4-Corner Manual Crop Step
+        captureScanBtn.addEventListener('click', () => {
+            if (!state.cameraStream) return;
+            const vw = scannerVideo.videoWidth || 1280;
+            const vh = scannerVideo.videoHeight || 720;
+
+            const offCanvas = document.createElement('canvas');
+            offCanvas.width = vw;
+            offCanvas.height = vh;
+            offCanvas.getContext('2d').drawImage(scannerVideo, 0, 0, vw, vh);
+
+            const initialNormQuad = scannerState.detectedQuad || detectDocumentQuad(offCanvas, vw, vh);
+            enterCornerCropEditor(offCanvas, initialNormQuad);
+        });
+
+        // Import Existing Image File -> Enter 4-Corner Manual Crop Step
+        document.getElementById('scanImageUploadInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const img = new Image();
+            img.onload = () => {
+                const offCanvas = document.createElement('canvas');
+                offCanvas.width = img.width;
+                offCanvas.height = img.height;
+                offCanvas.getContext('2d').drawImage(img, 0, 0);
+
+                const detected = detectDocumentQuad(offCanvas, img.width, img.height);
+                enterCornerCropEditor(offCanvas, detected);
+            };
+            img.src = URL.createObjectURL(file);
+            e.target.value = '';
+        });
+
+        // Initialize Interactive 4-Corner Editor
+        function enterCornerCropEditor(rawCanvas, normQuad) {
+            scannerState.capturedImage = rawCanvas;
+            scannerState.corners = normQuad.map(pt => ({
+                x: pt.x * rawCanvas.width,
+                y: pt.y * rawCanvas.height
+            }));
+
+            switchScannerStep('crop');
+            cropCornerCanvas.width = rawCanvas.width;
+            cropCornerCanvas.height = rawCanvas.height;
+            renderCornerEditor();
+        }
+
+        document.getElementById('autoDetectCornersBtn').addEventListener('click', () => {
+            if (!scannerState.capturedImage) return;
+            const w = scannerState.capturedImage.width;
+            const h = scannerState.capturedImage.height;
+            const detected = detectDocumentQuad(scannerState.capturedImage, w, h);
+            scannerState.corners = detected.map(pt => ({ x: pt.x * w, y: pt.y * h }));
+            renderCornerEditor();
+            showToast('已重新自動偵測文件四角', 'info');
+        });
+
+        document.getElementById('retakeScanBtn').addEventListener('click', () => {
+            switchScannerStep('capture');
+            if (state.cameraStream) {
+                autoDetectBadge.classList.remove('hidden');
+                startLiveEdgeTracking();
+            }
+        });
+
+        function renderCornerEditor() {
+            const imgC = scannerState.capturedImage;
+            if (!imgC) return;
+
+            const cCtx = cropCornerCanvas.getContext('2d');
+            const w = cropCornerCanvas.width;
+            const h = cropCornerCanvas.height;
+
+            // 1. Draw original captured photo
+            cCtx.clearRect(0, 0, w, h);
+            cCtx.drawImage(imgC, 0, 0);
+
+            // 2. Darken outer area outside the 4-corner polygon
+            cCtx.save();
+            cCtx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+            cCtx.beginPath();
+            cCtx.rect(0, 0, w, h);
+            // Cutout polygon (counter-clockwise or evenodd)
+            const pts = scannerState.corners;
+            cCtx.moveTo(pts[0].x, pts[0].y);
+            cCtx.lineTo(pts[1].x, pts[1].y);
+            cCtx.lineTo(pts[2].x, pts[2].y);
+            cCtx.lineTo(pts[3].x, pts[3].y);
+            cCtx.closePath();
+            cCtx.fill('evenodd');
+            cCtx.restore();
+
+            // 3. Draw bright emerald border connecting the 4 corners
+            const strokeScale = Math.max(3, Math.min(w, h) * 0.004);
+            cCtx.beginPath();
+            pts.forEach((p, idx) => {
+                if (idx === 0) cCtx.moveTo(p.x, p.y);
+                else cCtx.lineTo(p.x, p.y);
+            });
+            cCtx.closePath();
+            cCtx.lineWidth = strokeScale;
+            cCtx.strokeStyle = '#10b981';
+            cCtx.stroke();
+
+            // 4. Draw draggable corner handles
+            const handleRadius = Math.max(14, Math.min(w, h) * 0.022);
+            pts.forEach((p, idx) => {
+                cCtx.beginPath();
+                cCtx.arc(p.x, p.y, handleRadius, 0, Math.PI * 2);
+                cCtx.fillStyle = scannerState.draggingIdx === idx ? '#34d399' : 'rgba(16, 185, 129, 0.85)';
+                cCtx.fill();
+                cCtx.lineWidth = strokeScale * 0.8;
+                cCtx.strokeStyle = '#ffffff';
+                cCtx.stroke();
+            });
+        }
+
+        // Mouse & Touch Dragging for 4 Corners
+        function getCropCanvasPoint(e) {
+            const rect = cropCornerCanvas.getBoundingClientRect();
+            const scaleX = cropCornerCanvas.width / rect.width;
+            const scaleY = cropCornerCanvas.height / rect.height;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: Math.max(0, Math.min(cropCornerCanvas.width, (clientX - rect.left) * scaleX)),
+                y: Math.max(0, Math.min(cropCornerCanvas.height, (clientY - rect.top) * scaleY))
+            };
+        }
+
+        function onCornerPointerDown(e) {
+            if (e.cancelable) e.preventDefault();
+            const pos = getCropCanvasPoint(e);
+            const hitRadius = Math.max(32, Math.min(cropCornerCanvas.width, cropCornerCanvas.height) * 0.055);
+
+            let closestIdx = -1;
+            let minDist = hitRadius;
+            scannerState.corners.forEach((pt, idx) => {
+                const d = Math.hypot(pt.x - pos.x, pt.y - pos.y);
+                if (d < minDist) {
+                    minDist = d;
+                    closestIdx = idx;
+                }
+            });
+
+            if (closestIdx !== -1) {
+                scannerState.draggingIdx = closestIdx;
+                cropCornerCanvas.style.cursor = 'grabbing';
+                renderCornerEditor();
+            }
+        }
+
+        function onCornerPointerMove(e) {
+            if (scannerState.draggingIdx === -1) return;
+            if (e.cancelable) e.preventDefault();
+            const pos = getCropCanvasPoint(e);
+            scannerState.corners[scannerState.draggingIdx] = pos;
+            renderCornerEditor();
+        }
+
+        function onCornerPointerUp() {
+            if (scannerState.draggingIdx !== -1) {
+                scannerState.draggingIdx = -1;
+                cropCornerCanvas.style.cursor = 'grab';
+                renderCornerEditor();
+            }
+        }
+
+        cropCornerCanvas.addEventListener('mousedown', onCornerPointerDown);
+        window.addEventListener('mousemove', onCornerPointerMove);
+        window.addEventListener('mouseup', onCornerPointerUp);
+
+        cropCornerCanvas.addEventListener('touchstart', onCornerPointerDown, { passive: false });
+        window.addEventListener('touchmove', onCornerPointerMove, { passive: false });
+        window.addEventListener('touchend', onCornerPointerUp);
+
+        // Perspective Homography Warp (Maps arbitrary 4-corner quad -> flat rectangle)
+        function warpPerspectiveQuad(srcCanvas, corners) {
+            // Order corners reliably: TL, TR, BR, BL
+            const sortedByY = [...corners].sort((a, b) => a.y - b.y);
+            const topTwo = sortedByY.slice(0, 2).sort((a, b) => a.x - b.x);
+            const botTwo = sortedByY.slice(2, 4).sort((a, b) => a.x - b.x);
+            const [tl, tr] = topTwo;
+            const [bl, br] = botTwo;
+
+            const outW = Math.max(100, Math.round(Math.max(Math.hypot(tr.x - tl.x, tr.y - tl.y), Math.hypot(br.x - bl.x, br.y - bl.y))));
+            const outH = Math.max(100, Math.round(Math.max(Math.hypot(bl.x - tl.x, bl.y - tl.y), Math.hypot(br.x - tr.x, br.y - tr.y))));
+
+            const dstCanvas = document.createElement('canvas');
+            dstCanvas.width = outW;
+            dstCanvas.height = outH;
+            const dstCtx = dstCanvas.getContext('2d');
+
+            const srcW = srcCanvas.width;
+            const srcH = srcCanvas.height;
+            const srcData = srcCanvas.getContext('2d').getImageData(0, 0, srcW, srcH).data;
+            const dstImgData = dstCtx.createImageData(outW, outH);
+            const dstData = dstImgData.data;
+
+            // Compute 3x3 Homography matrix mapping unit square [0,1]^2 -> quad (tl, tr, br, bl)
+            const dx1 = tr.x - br.x;
+            const dx2 = bl.x - br.x;
+            const dx3 = tl.x - tr.x + br.x - bl.x;
+            const dy1 = tr.y - br.y;
+            const dy2 = bl.y - br.y;
+            const dy3 = tl.y - tr.y + br.y - bl.y;
+
+            const denom = dx1 * dy2 - dx2 * dy1;
+            let g = 0, h = 0;
+            if (Math.abs(denom) > 1e-6) {
+                g = (dx3 * dy2 - dx2 * dy3) / denom;
+                h = (dx1 * dy3 - dx3 * dy1) / denom;
+            }
+            const a = tr.x - tl.x + g * tr.x;
+            const b = bl.x - tl.x + h * bl.x;
+            const c = tl.x;
+            const d = tr.y - tl.y + g * tr.y;
+            const e = bl.y - tl.y + h * bl.y;
+            const f = tl.y;
+
+            for (let y = 0; y < outH; y++) {
+                const v = y / (outH - 1 || 1);
+                for (let x = 0; x < outW; x++) {
+                    const u = x / (outW - 1 || 1);
+                    const wScale = g * u + h * v + 1;
+                    const sx = (a * u + b * v + c) / wScale;
+                    const sy = (d * u + e * v + f) / wScale;
+
+                    const dstIdx = (y * outW + x) * 4;
+                    const x0 = Math.floor(sx);
+                    const y0 = Math.floor(sy);
+
+                    if (x0 >= 0 && x0 < srcW - 1 && y0 >= 0 && y0 < srcH - 1) {
+                        // Bilinear interpolation for sharp text edges
+                        const fx = sx - x0;
+                        const fy = sy - y0;
+                        const w00 = (1 - fx) * (1 - fy);
+                        const w10 = fx * (1 - fy);
+                        const w01 = (1 - fx) * fy;
+                        const w11 = fx * fy;
+
+                        const i00 = (y0 * srcW + x0) * 4;
+                        const i10 = i00 + 4;
+                        const i01 = i00 + srcW * 4;
+                        const i11 = i01 + 4;
+
+                        dstData[dstIdx]     = srcData[i00] * w00 + srcData[i10] * w10 + srcData[i01] * w01 + srcData[i11] * w11;
+                        dstData[dstIdx + 1] = srcData[i00 + 1] * w00 + srcData[i10 + 1] * w10 + srcData[i01 + 1] * w01 + srcData[i11 + 1] * w11;
+                        dstData[dstIdx + 2] = srcData[i00 + 2] * w00 + srcData[i10 + 2] * w10 + srcData[i01 + 2] * w01 + srcData[i11 + 2] * w11;
+                        dstData[dstIdx + 3] = 255;
+                    } else {
+                        dstData[dstIdx] = dstData[dstIdx + 1] = dstData[dstIdx + 2] = 255;
+                        dstData[dstIdx + 3] = 255;
+                    }
+                }
+            }
+
+            dstCtx.putImageData(dstImgData, 0, 0);
+            return dstCanvas;
+        }
+
+        // Apply Document Scan Image Processing Filters (Contrast / Grayscale / B&W Enhancement)
+        function applyScanFilter(canvas, filterType) {
+            const c = canvas.getContext('2d');
+            const imgData = c.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imgData.data;
+
+            for (let i = 0; i < data.length; i += 4) {
+                const r = data[i];
+                const g = data[i + 1];
+                const b = data[i + 2];
+                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+                if (filterType === 'doc-bw') {
+                    let enhanced = (lum - 128) * 1.85 + 148;
+                    enhanced = enhanced > 185 ? 255 : (enhanced < 60 ? 15 : enhanced);
+                    data[i] = data[i + 1] = data[i + 2] = enhanced;
+                } else if (filterType === 'grayscale') {
+                    data[i] = data[i + 1] = data[i + 2] = lum;
+                } else if (filterType === 'color') {
+                    data[i] = Math.min(255, Math.max(0, (r - 128) * 1.15 + 135));
+                    data[i + 1] = Math.min(255, Math.max(0, (g - 128) * 1.15 + 135));
+                    data[i + 2] = Math.min(255, Math.max(0, (b - 128) * 1.15 + 135));
+                }
+            }
+            c.putImageData(imgData, 0, 0);
+        }
+
+        // Confirm Perspective Warp + Apply Filter + Save to Preview List
+        document.getElementById('confirmPerspectiveSaveBtn').addEventListener('click', () => {
+            if (!scannerState.capturedImage) return;
+
+            const warpedCanvas = warpPerspectiveQuad(scannerState.capturedImage, scannerState.corners);
+            const filter = document.getElementById('scanFilterSelect').value;
+            applyScanFilter(warpedCanvas, filter);
+
+            finalizeScannedDocument(warpedCanvas);
+        });
+
+        function finalizeScannedDocument(canvas) {
+            const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+            const fileName = `掃描文件_${timestamp}.png`;
+
+            canvas.toBlob((blob) => {
+                const id = 'scan_' + Date.now();
+                const url = URL.createObjectURL(blob);
+                const scannedFile = {
+                    id,
+                    name: fileName,
+                    size: blob.size,
+                    type: 'image/png',
+                    category: 'image',
+                    icon: 'fa-file-invoice text-emerald-500',
+                    url,
+                    rawFile: blob
+                };
+
+                state.files.push(scannedFile);
+                renderSidebar();
+                selectFile(id);
+                closeScannerModal();
+                showToast(`掃描並校正完成！已儲存「${fileName}」`, 'success');
+            }, 'image/png');
+        }
+    </script>
+</body>
+</html>

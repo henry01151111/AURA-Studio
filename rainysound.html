@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雨幕聲景 · 瀏覽器雨聲播放器</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts: Inter 與 思源黑體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #070b14;
+      color: #e2e8f0;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* 自訂滑桿樣式，支援觸控與滑鼠精準拖曳 */
+    input[type="range"].rain-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      outline: none;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    input[type="range"].rain-slider:hover {
+      background: rgba(148, 163, 184, 0.32);
+    }
+
+    input[type="range"].rain-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="range"].rain-slider::-webkit-slider-thumb:hover,
+    input[type="range"].rain-slider:active::-webkit-slider-thumb {
+      transform: scale(1.18);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.75);
+    }
+
+    input[type="range"].rain-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    /* 玻璃擬態卡片 */
+    .glass-panel {
+      background: rgba(13, 20, 36, 0.68);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.65);
+    }
+
+    .glass-card {
+      background: rgba(20, 30, 52, 0.52);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      transition: border-color 0.25s ease, background 0.25s ease, transform 0.2s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(56, 189, 248, 0.28);
+      background: rgba(24, 36, 62, 0.65);
+    }
+
+    @keyframes pulse-slow {
+      0%, 100% { opacity: 0.75; }
+      50% { opacity: 1; }
+    }
+    .animate-pulse-slow {
+      animation: pulse-slow 3s infinite ease-in-out;
+    }
+
+    select {
+      color-scheme: dark;
+    }
+  </style>
+</head>
+<body class="min-h-screen relative flex flex-col justify-between">
+
+  <!-- 頂部導覽列 -->
+  <header class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-2 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 shadow-lg shadow-sky-950/50">
+        <!-- 雨滴圖示 -->
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-lg sm:text-xl font-semibold tracking-wide text-slate-100">
+          雨幕聲景
+        </h1>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- 狀態指示燈 -->
+      <div id="engineStatus" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/70 border border-slate-700/60 text-xs text-slate-400">
+        <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+        <span id="statusText">準備就緒</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要控制面板容器 -->
+  <main id="controlContainer" class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 my-auto py-4 transition-all duration-500">
+    <div class="glass-panel rounded-3xl p-5 sm:p-7 space-y-6">
+
+      <!-- 上半部：主播放控制 + 情境預設 -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-6 border-b border-slate-700/40">
+
+        <!-- 播放/暫停按鈕與主音量 -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-4">
+          <button id="playPauseBtn" type="button"
+            class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 hover:from-sky-300 hover:to-blue-500 text-slate-950 flex items-center justify-center shadow-lg shadow-sky-500/25 transition-all active:scale-95 shrink-0">
+            <!-- 播放圖示 -->
+            <svg id="iconPlay" class="w-7 h-7 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <!-- 暫停圖示 -->
+            <svg id="iconPause" class="w-7 h-7 hidden" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+            </svg>
+          </button>
+
+          <div class="flex-1 min-w-[180px] space-y-2">
+            <div class="flex items-center justify-between text-xs text-slate-300">
+              <span class="font-medium flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                主音量輸出
+              </span>
+              <span id="valMaster" class="font-mono text-sky-300">120%</span>
+            </div>
+            <input id="sliderMaster" type="range" min="0" max="300" value="120" class="rain-slider" />
+          </div>
+        </div>
+
+        <!-- 情境預設快捷按鈕 -->
+        <div class="flex flex-col gap-2">
+          <span class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">聲景情境預設</span>
+          <div class="flex flex-wrap gap-2" id="presetGroup">
+            <button type="button" data-preset="drizzle"
+              class="preset-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/70 transition">
+              🌿 午後微雨
+            </button>
+            <button type="button" data-preset="window"
+              class="preset-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-sky-500/20 text-sky-200 border border-sky-400/50 transition">
+              🪟 窗邊夜雨
+            </button>
+            <button type="button" data-preset="forest"
+              class="preset-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/70 transition">
+              🌲 森林暴雨
+            </button>
+            <button type="button" data-preset="thunderstorm"
+              class="preset-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/70 transition">
+              ⛈️ 雷雨交加
+            </button>
+            <button type="button" data-preset="eaves"
+              class="preset-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/70 transition">
+              🏠 屋簷滴水
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中間層：物理空間濾波（關窗隔音） + 隨機打雷開關 + 睡眠定時器 -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-slate-900/45 p-4 rounded-2xl border border-slate-800/80">
+        <!-- 關窗隔音低通濾波器 -->
+        <div class="md:col-span-6 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-200 font-medium flex items-center gap-1.5">
+              <span>🏠</span> 空間隔音（關窗程度）
+            </span>
+            <span id="valWindowMuffle" class="text-sky-300 font-medium">半開窗 · 45%</span>
+          </div>
+          <input id="sliderWindowMuffle" type="range" min="0" max="100" value="45" class="rain-slider" />
+          <div class="flex justify-between text-[10px] text-slate-400">
+            <span>戶外開闊</span>
+            <span>微開窗</span>
+            <span>室內關緊</span>
+          </div>
+        </div>
+
+        <!-- 隨機打雷開關 & 睡眠定時 -->
+        <div class="md:col-span-6 flex flex-wrap sm:flex-nowrap items-center justify-between md:justify-end gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-slate-800">
+          <!-- 隨機打雷開關 -->
+          <button id="autoThunderToggle" type="button" role="switch" aria-checked="true"
+            class="px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 active:scale-95 text-indigo-200 border border-indigo-400/40 text-xs font-medium flex items-center gap-2.5 transition shadow-sm">
+            <span class="flex items-center gap-1.5">
+              <span>⚡</span>
+              <span>隨機打雷</span>
+            </span>
+            <span id="thunderSwitchTrack" class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-indigo-500 transition-colors duration-200">
+              <span id="thunderSwitchThumb" class="inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform duration-200 translate-x-4"></span>
+            </span>
+          </button>
+
+          <!-- 睡眠定時器（小時 / 分鐘下拉選單） -->
+          <div class="flex items-center gap-1.5 bg-slate-950/60 px-2.5 py-1.5 rounded-xl border border-slate-800">
+            <span class="text-[11px] text-slate-400 pr-0.5">定時</span>
+            <select id="timerHours" aria-label="定時小時"
+              class="bg-slate-900/90 hover:bg-slate-800/90 text-slate-200 text-xs font-medium rounded-lg px-2 py-1 border border-slate-700/70 focus:outline-none focus:border-sky-400/60 cursor-pointer transition">
+              <option value="0">0 小時</option>
+            </select>
+            <select id="timerMinutes" aria-label="定時分鐘"
+              class="bg-slate-900/90 hover:bg-slate-800/90 text-slate-200 text-xs font-medium rounded-lg px-2 py-1 border border-slate-700/70 focus:outline-none focus:border-sky-400/60 cursor-pointer transition">
+              <option value="0">0 分鐘</option>
+            </select>
+            <button id="clearTimerBtn" type="button" title="取消定時"
+              class="hidden ml-0.5 px-1.5 py-1 rounded-lg text-[11px] text-slate-400 hover:text-rose-300 hover:bg-slate-800/80 transition">
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下半部：6 軌獨立雨聲混音器 -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">雨聲細節混音</h2>
+          <span id="timerCountdown" class="text-xs font-mono text-amber-300 hidden"></span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+
+          <!-- 軌道 1: 細雨霧氣 -->
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg">🌫️</span>
+                <div>
+                  <div class="text-sm font-medium text-slate-100">細雨霧氣</div>
+                  <div class="text-[11px] text-slate-400">柔和細密的背景雨霧</div>
+                </div>
+              </div>
+              <span id="valMist" class="text-xs font-mono text-sky-300 bg-sky-950/60 px-2 py-0.5 rounded-md">55%</span>
+            </div>
+            <input id="sliderMist" type="range" min="0" max="100" value="55" class="rain-slider" />
+          </div>
+
+          <!-- 軌道 2: 傾盆大雨 -->
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg">🌧️</span>
+                <div>
+                  <div class="text-sm font-medium text-slate-100">傾盆雨幕</div>
+                  <div class="text-[11px] text-slate-400">厚實飽滿的大雨聲</div>
+                </div>
+              </div>
+              <span id="valHeavy" class="text-xs font-mono text-sky-300 bg-sky-950/60 px-2 py-0.5 rounded-md">40%</span>
+            </div>
+            <input id="sliderHeavy" type="range" min="0" max="100" value="40" class="rain-slider" />
+          </div>
+
+          <!-- 軌道 3: 樹葉雨滴 -->
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg">🍃</span>
+                <div>
+                  <div class="text-sm font-medium text-slate-100">葉片與水窪滴落</div>
+                  <div class="text-[11px] text-slate-400">水珠滴落樹葉與積水聲</div>
+                </div>
+              </div>
+              <span id="valDroplets" class="text-xs font-mono text-sky-300 bg-sky-950/60 px-2 py-0.5 rounded-md">65%</span>
+            </div>
+            <input id="sliderDroplets" type="range" min="0" max="100" value="65" class="rain-slider" />
+          </div>
+
+          <!-- 軌道 4: 窗欞敲擊 -->
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg">🪟</span>
+                <div>
+                  <div class="text-sm font-medium text-slate-100">雨打玻璃與屋簷</div>
+                  <div class="text-[11px] text-slate-400">雨滴輕敲窗戶與屋簷聲</div>
+                </div>
+              </div>
+              <span id="valWindowTaps" class="text-xs font-mono text-sky-300 bg-sky-950/60 px-2 py-0.5 rounded-md">50%</span>
+            </div>
+            <input id="sliderWindowTaps" type="range" min="0" max="100" value="50" class="rain-slider" />
+          </div>
+
+          <!-- 軌道 5: 微風樹聲 -->
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg">🌬️</span>
+                <div>
+                  <div class="text-sm font-medium text-slate-100">陣風與樹葉沙沙聲</div>
+                  <div class="text-[11px] text-slate-400">微風吹拂樹梢與風聲</div>
+                </div>
+              </div>
+              <span id="valWind" class="text-xs font-mono text-sky-300 bg-sky-950/60 px-2 py-0.5 rounded-md">30%</span>
+            </div>
+            <input id="sliderWind" type="range" min="0" max="100" value="30" class="rain-slider" />
+          </div>
+
+          <!-- 軌道 6: 遠方雷鳴 -->
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg">🌩️</span>
+                <div>
+                  <div class="text-sm font-medium text-slate-100">遠近閃電與滾雷</div>
+                  <div class="text-[11px] text-slate-400">雷聲強度與出現頻率</div>
+                </div>
+              </div>
+              <span id="valThunder" class="text-xs font-mono text-sky-300 bg-sky-950/60 px-2 py-0.5 rounded-md">25%</span>
+            </div>
+            <input id="sliderThunder" type="range" min="0" max="100" value="25" class="rain-slider" />
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 底部資訊列 -->
+  <footer class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 py-3 text-center text-[11px] text-slate-500">
+    點擊播放按鈕開始聆聽 · 可調整「空間隔音」模擬關窗後的聽感
+  </footer>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. Web Audio API 物理雨聲即時合成引擎 (RainSynthesizer)
+     * ----------------------------------------------------------------------------
+     * - Procedural Convolution Reverb：即時生成立體聲空間脈衝響應，賦予空氣與庭院殘響。
+     * - 3D 景深水滴 (Depth & Air Absorption)：每顆水滴擁有隨機距離 (0~1)，
+     *   遠處水滴自動套用空氣高頻吸收濾波與較高的殘響比例。
+     * - 陣風動態系統 (Wind Gust Envelope)：非週期性陣風波浪同時驅動低頻風壓、
+     *   高頻樹葉沙沙聲 (Foliage Rustle) 與斜雨打窗密集度。
+     * - 雙耳立體聲擴展 (Binaural Decorrelation)：左右聲道獨立運算，
+     *   戴耳機時雨幕呈現自然包覆感。
+     * - 光速/音速延遲雷聲：近雷具備高頻劈啪放電聲 (Crack)，遠雷則延遲傳來低頻轟鳴。
+     * ============================================================================
+     */
+    class RainSynthesizer {
+      constructor() {
+        this.ctx = null;
+        this.isPlaying = false;
+        this.autoThunder = true;
+
+        // 預設各軌道參數 (master 支援 0.0 ~ 3.0，其餘軌道為 0.0 ~ 1.0)
+        this.params = {
+          master: 1.20,
+          windowMuffle: 0.45,
+          mist: 0.55,
+          heavy: 0.40,
+          droplets: 0.65,
+          windowTaps: 0.50,
+          wind: 0.30,
+          thunder: 0.25
+        };
+
+        // 顆粒排程與陣風計時器
+        this.dropletTimer = null;
+        this.windowTapTimer = null;
+        this.thunderTimer = null;
+        this.windGustTimer = null;
+        this.currentGust = 0;
+        this.buffers = {};
+      }
+
+      /**
+       * 生成立體聲去相關的粉紅噪聲、布朗噪聲與白噪聲緩衝區
+       */
+      _createNoiseBuffers() {
+        const sampleRate = this.ctx.sampleRate;
+        const length = sampleRate * 6; // 6 秒立體聲無縫循環緩衝
+
+        const pinkBuffer = this.ctx.createBuffer(2, length, sampleRate);
+        const brownBuffer = this.ctx.createBuffer(2, length, sampleRate);
+        const whiteBuffer = this.ctx.createBuffer(2, length, sampleRate);
+
+        for (let ch = 0; ch < 2; ch++) {
+          const pinkOut = pinkBuffer.getChannelData(ch);
+          const brownOut = brownBuffer.getChannelData(ch);
+          const whiteOut = whiteBuffer.getChannelData(ch);
+
+          // Paul Kellet 粉紅噪聲濾波狀態
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          let lastBrown = 0;
+
+          for (let i = 0; i < length; i++) {
+            const white = Math.random() * 2 - 1;
+            whiteOut[i] = white;
+
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            pinkOut[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
+            b6 = white * 0.115926;
+
+            lastBrown = (lastBrown + 0.025 * white) / 1.025;
+            brownOut[i] = lastBrown * 2.8;
+          }
+        }
+
+        this.buffers = {
+          pink: pinkBuffer,
+          brown: brownBuffer,
+          white: whiteBuffer
+        };
+      }
+
+      /**
+       * 即時演算法生成立體聲空間卷積殘響脈衝響應 (Impulse Response)
+       */
+      _createReverbImpulse(duration = 2.0, decay = 2.6) {
+        const sampleRate = this.ctx.sampleRate;
+        const length = Math.floor(sampleRate * duration);
+        const impulse = this.ctx.createBuffer(2, length, sampleRate);
+
+        for (let ch = 0; ch < 2; ch++) {
+          const data = impulse.getChannelData(ch);
+          for (let i = 0; i < length; i++) {
+            const t = i / sampleRate;
+            // 早反射微擾 + 指數衰減擴散尾音
+            const env = Math.pow(1 - i / length, decay);
+            const earlyBoost = t < 0.06 ? 1.35 : 1.0;
+            data[i] = (Math.random() * 2 - 1) * env * earlyBoost * 0.45;
+          }
+        }
+        return impulse;
+      }
+
+      /**
+       * 建立循環播放的緩衝音源節點
+       */
+      _createLoopSource(buffer, playbackRate = 1.0, offsetSeconds = 0) {
+        const src = this.ctx.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+        src.playbackRate.value = playbackRate;
+        src.start(0, offsetSeconds % buffer.duration);
+        return src;
+      }
+
+      /**
+       * 初始化音訊路由與各聲學軌道
+       */
+      init() {
+        if (this.ctx) return;
+
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioContextClass();
+
+        this._createNoiseBuffers();
+
+        // 總線架構：DryBus & ReverbBus -> WindowFilter -> Compressor -> MasterGain -> SafetyLimiter -> Destination
+        this.dryBus = this.ctx.createGain();
+        this.dryBus.gain.value = 1.0;
+
+        this.reverbNode = this.ctx.createConvolver();
+        this.reverbNode.buffer = this._createReverbImpulse(2.1, 2.8);
+
+        this.reverbReturn = this.ctx.createGain();
+        this.reverbReturn.gain.value = 0.34;
+
+        // 關窗隔音低通濾波器
+        this.windowFilter = this.ctx.createBiquadFilter();
+        this.windowFilter.type = 'lowpass';
+        this.windowFilter.frequency.value = 4500;
+        this.windowFilter.Q.value = 0.65;
+
+        // 動態均衡壓縮器（讓整體雨聲更飽滿厚實）
+        this.compressor = this.ctx.createDynamicsCompressor();
+        this.compressor.threshold.value = -16;
+        this.compressor.knee.value = 12;
+        this.compressor.ratio.value = 3.5;
+        this.compressor.attack.value = 0.015;
+        this.compressor.release.value = 0.25;
+
+        // 主音量增益節點
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = 0.0001;
+
+        // 峰值保護限幅器，確保主音量放大至 300% 時依然清晰不破音
+        this.safetyLimiter = this.ctx.createDynamicsCompressor();
+        this.safetyLimiter.threshold.value = -1.0;
+        this.safetyLimiter.knee.value = 3;
+        this.safetyLimiter.ratio.value = 12;
+        this.safetyLimiter.attack.value = 0.002;
+        this.safetyLimiter.release.value = 0.12;
+
+        this.dryBus.connect(this.windowFilter);
+        this.reverbNode.connect(this.reverbReturn);
+        this.reverbReturn.connect(this.windowFilter);
+        this.windowFilter.connect(this.compressor);
+        this.compressor.connect(this.masterGain);
+        this.masterGain.connect(this.safetyLimiter);
+        this.safetyLimiter.connect(this.ctx.destination);
+
+        // ------------------------------------------------------------------
+        // 軌道 1：細雨霧氣 (柔和帶通粉紅噪聲)
+        // ------------------------------------------------------------------
+        const mistSrc = this._createLoopSource(this.buffers.pink, 1.0, 0.3);
+        const mistHp = this.ctx.createBiquadFilter();
+        mistHp.type = 'highpass';
+        mistHp.frequency.value = 380;
+
+        const mistLp = this.ctx.createBiquadFilter();
+        mistLp.type = 'lowpass';
+        mistLp.frequency.value = 5200;
+
+        this.mistGain = this.ctx.createGain();
+        this.mistGain.gain.value = 0;
+
+        const mistReverbSend = this.ctx.createGain();
+        mistReverbSend.gain.value = 0.25;
+
+        mistSrc.connect(mistHp);
+        mistHp.connect(mistLp);
+        mistLp.connect(this.mistGain);
+        this.mistGain.connect(this.dryBus);
+        this.mistGain.connect(mistReverbSend);
+        mistReverbSend.connect(this.reverbNode);
+
+        // ------------------------------------------------------------------
+        // 軌道 2：傾盆雨幕 (雙聲道微差厚實大雨聲)
+        // ------------------------------------------------------------------
+        const heavySrc = this._createLoopSource(this.buffers.pink, 0.96, 2.1);
+        const heavyLowShelf = this.ctx.createBiquadFilter();
+        heavyLowShelf.type = 'lowshelf';
+        heavyLowShelf.frequency.value = 320;
+        heavyLowShelf.gain.value = 5.5;
+
+        const heavyLp = this.ctx.createBiquadFilter();
+        heavyLp.type = 'lowpass';
+        heavyLp.frequency.value = 2800;
+
+        this.heavyGain = this.ctx.createGain();
+        this.heavyGain.gain.value = 0;
+
+        const heavyReverbSend = this.ctx.createGain();
+        heavyReverbSend.gain.value = 0.32;
+
+        heavySrc.connect(heavyLowShelf);
+        heavyLowShelf.connect(heavyLp);
+        heavyLp.connect(this.heavyGain);
+        this.heavyGain.connect(this.dryBus);
+        this.heavyGain.connect(heavyReverbSend);
+        heavyReverbSend.connect(this.reverbNode);
+
+        // ------------------------------------------------------------------
+        // 軌道 5：陣風與樹葉沙沙聲 (低頻布朗風壓 + 高頻樹冠沙沙聲 + LFO)
+        // ------------------------------------------------------------------
+        const windLowSrc = this._createLoopSource(this.buffers.brown, 0.92, 1.4);
+        this.windLowFilter = this.ctx.createBiquadFilter();
+        this.windLowFilter.type = 'lowpass';
+        this.windLowFilter.frequency.value = 240;
+        this.windLowFilter.Q.value = 1.6;
+
+        this.windGain = this.ctx.createGain();
+        this.windGain.gain.value = 0;
+
+        windLowSrc.connect(this.windLowFilter);
+        this.windLowFilter.connect(this.windGain);
+        this.windGain.connect(this.dryBus);
+
+        // 高頻樹葉沙沙聲
+        const foliageSrc = this._createLoopSource(this.buffers.pink, 1.04, 3.7);
+        this.foliageFilter = this.ctx.createBiquadFilter();
+        this.foliageFilter.type = 'bandpass';
+        this.foliageFilter.frequency.value = 2300;
+        this.foliageFilter.Q.value = 1.3;
+
+        this.foliageGain = this.ctx.createGain();
+        this.foliageGain.gain.value = 0;
+
+        const foliageReverbSend = this.ctx.createGain();
+        foliageReverbSend.gain.value = 0.38;
+
+        foliageSrc.connect(this.foliageFilter);
+        this.foliageFilter.connect(this.foliageGain);
+        this.foliageGain.connect(this.dryBus);
+        this.foliageGain.connect(foliageReverbSend);
+        foliageReverbSend.connect(this.reverbNode);
+
+        // 套用初始所有音量與濾波器數值
+        this.applyAllParams();
+      }
+
+      /**
+       * 開始播放
+       */
+      async start() {
+        this.init();
+        if (this.ctx.state === 'suspended') {
+          await this.ctx.resume();
+        }
+        if (this.isPlaying) return;
+
+        this.isPlaying = true;
+        const now = this.ctx.currentTime;
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
+        this.masterGain.gain.exponentialRampToValueAtTime(Math.max(0.0001, this.params.master), now + 0.6);
+
+        this._scheduleNextDroplet();
+        this._scheduleNextWindowTap();
+        this._startWindGustLoop();
+
+        if (this.autoThunder) {
+          this._scheduleNextThunder(true);
+        }
+      }
+
+      /**
+       * 暫停播放
+       */
+      pause() {
+        if (!this.ctx || !this.isPlaying) return;
+        this.isPlaying = false;
+
+        const now = this.ctx.currentTime;
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
+        this.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+
+        clearTimeout(this.dropletTimer);
+        clearTimeout(this.windowTapTimer);
+        clearTimeout(this.thunderTimer);
+        clearTimeout(this.windGustTimer);
+      }
+
+      /**
+       * 陣風呼吸循環（動態改變風壓頻率、樹葉沙沙聲與斜雨敲窗速度）
+       */
+      _startWindGustLoop() {
+        clearTimeout(this.windGustTimer);
+        if (!this.isPlaying || !this.ctx) return;
+
+        const tick = () => {
+          if (!this.isPlaying || !this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          // 產生自然起伏的陣風強度 (0 ~ 1)
+          const targetGust = Math.pow(Math.random(), 1.4);
+          this.currentGust = targetGust;
+          const duration = 2.4 + Math.random() * 3.2;
+
+          const windAmt = this.params.wind;
+          if (windAmt > 0.001) {
+            const targetFreq = 160 + windAmt * (140 + targetGust * 260);
+            this.windLowFilter.frequency.setTargetAtTime(targetFreq, now, duration * 0.45);
+
+            const targetWindVol = windAmt * (0.28 + targetGust * 0.34);
+            this.windGain.gain.setTargetAtTime(targetWindVol, now, duration * 0.45);
+
+            const targetFoliageVol = windAmt * (0.04 + Math.pow(targetGust, 1.3) * 0.14);
+            this.foliageGain.gain.setTargetAtTime(targetFoliageVol, now, duration * 0.4);
+          }
+
+          this.windGustTimer = setTimeout(tick, duration * 1000);
+        };
+
+        tick();
+      }
+
+      /**
+       * 軌道 3：葉片與水窪滴落（自然泊松間隔排程，從容清脆不雜亂）
+       */
+      _scheduleNextDroplet() {
+        clearTimeout(this.dropletTimer);
+        if (!this.isPlaying || !this.ctx) return;
+
+        const intensity = this.params.droplets;
+        if (intensity <= 0.01) {
+          this.dropletTimer = setTimeout(() => this._scheduleNextDroplet(), 350);
+          return;
+        }
+
+        // 每秒約 0.5 ~ 8.5 顆水滴的泊松隨機時間間隔
+        const rate = 0.5 + Math.pow(intensity, 1.25) * 8.0;
+        const intervalSec = Math.max(0.06, -Math.log(1 - Math.random()) / rate);
+
+        this.dropletTimer = setTimeout(() => {
+          if (!this.isPlaying) return;
+          this._spawnDroplet();
+
+          // 偶爾模擬葉尖水珠張力斷裂的「雙連滴」
+          if (Math.random() < 0.16 && intensity > 0.25) {
+            setTimeout(() => {
+              if (this.isPlaying) this._spawnDroplet();
+            }, 95 + Math.random() * 110);
+          }
+
+          this._scheduleNextDroplet();
+        }, intervalSec * 1000);
+      }
+
+      /**
+       * 生成單顆 3D 景深水滴聲（區分濕潤葉片輕拍與水窪氣泡共鳴）
+       */
+      _spawnDroplet() {
+        if (!this.ctx || !this.isPlaying) return;
+
+        const now = this.ctx.currentTime;
+        const intensity = this.params.droplets;
+        const depth = Math.random(); // 0 = 近處, 1 = 遠處
+        const pan = (Math.random() * 2 - 1) * (0.85 - depth * 0.35);
+
+        const panner = this.ctx.createStereoPanner();
+        panner.pan.value = pan;
+
+        // 空氣高頻吸收濾波（越遠高頻越柔和）
+        const airFilter = this.ctx.createBiquadFilter();
+        airFilter.type = 'lowpass';
+        airFilter.frequency.value = 5200 - depth * 3200;
+
+        const drySend = this.ctx.createGain();
+        const wetSend = this.ctx.createGain();
+        const distanceAtten = (1 - depth * 0.58) * (0.28 + intensity * 0.42);
+        drySend.gain.value = distanceAtten * (1 - depth * 0.45);
+        wetSend.gain.value = distanceAtten * (0.22 + depth * 0.45);
+
+        panner.connect(airFilter);
+        airFilter.connect(drySend);
+        airFilter.connect(wetSend);
+        drySend.connect(this.dryBus);
+        wetSend.connect(this.reverbNode);
+
+        const isPuddleBubble = Math.random() < 0.36;
+
+        if (isPuddleBubble) {
+          // 水窪氣泡共鳴 (Minnaert Resonance)
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const baseFreq = 720 + Math.random() * 980;
+          const dur = 0.045 + Math.random() * 0.035;
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * (1.28 + Math.random() * 0.25), now + dur);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.16, now + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          osc.connect(gain);
+          gain.connect(panner);
+          osc.start(now);
+          osc.stop(now + dur + 0.01);
+        } else {
+          // 濕潤葉片輕拍聲（柔和彈性阻尼）
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const baseFreq = 420 + Math.random() * 520;
+          const dur = 0.032 + Math.random() * 0.025;
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.65, now + dur);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.14, now + 0.003);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          osc.connect(gain);
+          gain.connect(panner);
+          osc.start(now);
+          osc.stop(now + dur + 0.01);
+        }
+      }
+
+      /**
+       * 軌道 4：雨打玻璃與屋簷顆粒排程
+       */
+      _scheduleNextWindowTap() {
+        clearTimeout(this.windowTapTimer);
+        if (!this.isPlaying || !this.ctx) return;
+
+        const intensity = this.params.windowTaps;
+        if (intensity <= 0.01) {
+          this.windowTapTimer = setTimeout(() => this._scheduleNextWindowTap(), 300);
+          return;
+        }
+
+        // 陣風吹起時，斜雨敲擊窗戶的頻率也會略微提高
+        const gustFactor = 1 + this.currentGust * this.params.wind * 0.8;
+        const rate = (1.2 + Math.pow(intensity, 1.35) * 14.0) * gustFactor;
+        const intervalSec = Math.max(0.04, -Math.log(1 - Math.random()) / rate);
+
+        this.windowTapTimer = setTimeout(() => {
+          if (!this.isPlaying) return;
+          this._spawnWindowTap();
+          this._scheduleNextWindowTap();
+        }, intervalSec * 1000);
+      }
+
+      /**
+       * 生成單次雨滴敲打玻璃窗或屋簷的清脆聲響
+       */
+      _spawnWindowTap() {
+        if (!this.ctx || !this.isPlaying) return;
+
+        const now = this.ctx.currentTime;
+        const intensity = this.params.windowTaps;
+        const pan = (Math.random() * 2 - 1) * 0.92;
+
+        // 使用短促白噪聲脈衝通過高 Q 帶通濾波器模擬玻璃共振
+        const tapDur = 0.018 + Math.random() * 0.016;
+        const sampleCount = Math.floor(this.ctx.sampleRate * tapDur);
+        const buf = this.ctx.createBuffer(1, sampleCount, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < sampleCount; i++) {
+          const env = Math.pow(1 - i / sampleCount, 2.5);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        // 玻璃敲擊與屋簷水滴的共振頻帶
+        bp.frequency.value = 1400 + Math.random() * 2200;
+        bp.Q.value = 3.5 + Math.random() * 3.0;
+
+        const gain = this.ctx.createGain();
+        const amp = (0.14 + intensity * 0.28) * (0.55 + Math.random() * 0.65);
+        gain.gain.setValueAtTime(amp, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + tapDur);
+
+        const panner = this.ctx.createStereoPanner();
+        panner.pan.value = pan;
+
+        const wetSend = this.ctx.createGain();
+        wetSend.gain.value = 0.25;
+
+        src.connect(bp);
+        bp.connect(gain);
+        gain.connect(panner);
+        panner.connect(this.dryBus);
+        panner.connect(wetSend);
+        wetSend.connect(this.reverbNode);
+
+        src.start(now);
+      }
+
+      /**
+       * 設定隨機打雷開關狀態
+       */
+      setAutoThunder(enabled) {
+        this.autoThunder = Boolean(enabled);
+        clearTimeout(this.thunderTimer);
+        if (this.autoThunder && this.isPlaying) {
+          this._scheduleNextThunder(true);
+        }
+      }
+
+      /**
+       * 軌道 6：排程下一次隨機打雷
+       */
+      _scheduleNextThunder(isInitial = false) {
+        clearTimeout(this.thunderTimer);
+        if (!this.isPlaying || !this.autoThunder || !this.ctx) return;
+
+        const intensity = this.params.thunder;
+        if (intensity <= 0.01) {
+          this.thunderTimer = setTimeout(() => this._scheduleNextThunder(false), 1000);
+          return;
+        }
+
+        // 剛開啟時在 0.6 ~ 2.2 秒內先響起第一聲，之後依強度在 3.5 ~ 30 秒間隨機出現
+        const minSec = isInitial ? 0.6 : Math.max(3.5, 14 - intensity * 10.5);
+        const maxSec = isInitial ? 2.2 : Math.max(8.0, 30 - intensity * 21.0);
+        const delayMs = (minSec + Math.random() * (maxSec - minSec)) * 1000;
+
+        this.thunderTimer = setTimeout(() => {
+          if (!this.isPlaying || !this.autoThunder) return;
+          this.triggerThunder();
+          this._scheduleNextThunder(false);
+        }, delayMs);
+      }
+
+      /**
+       * 即時合成遠近閃電與多層次滾雷聲
+       */
+      triggerThunder() {
+        if (!this.ctx) this.init();
+        const now = this.ctx.currentTime;
+        const intensity = Math.max(0.15, this.params.thunder);
+
+        // 距離係數：0 = 近雷，1 = 遠方天邊滾雷
+        const distance = Math.random();
+        const pan = (Math.random() * 2 - 1) * 0.85;
+        const thunderDuration = 3.6 + Math.random() * 2.2;
+
+        // 1. 低頻滾雷主體（布朗噪聲 + 多段包絡線起伏）
+        const sampleCount = Math.floor(this.ctx.sampleRate * thunderDuration);
+        const rumbleBuf = this.ctx.createBuffer(1, sampleCount, this.ctx.sampleRate);
+        const rumbleData = rumbleBuf.getChannelData(0);
+
+        let lastVal = 0;
+        const p1 = 0.08 + Math.random() * 0.1;
+        const p2 = 0.35 + Math.random() * 0.15;
+        const p3 = 0.62 + Math.random() * 0.15;
+
+        for (let i = 0; i < sampleCount; i++) {
+          const t = i / sampleCount;
+          const white = Math.random() * 2 - 1;
+          lastVal = (lastVal + 0.03 * white) / 1.03;
+
+          // 多波峰滾動包絡線
+          const env1 = Math.exp(-Math.pow((t - p1) / 0.09, 2));
+          const env2 = 0.72 * Math.exp(-Math.pow((t - p2) / 0.14, 2));
+          const env3 = 0.45 * Math.exp(-Math.pow((t - p3) / 0.18, 2));
+          const tail = Math.pow(1 - t, 1.6);
+
+          rumbleData[i] = lastVal * 3.2 * (env1 + env2 + env3) * tail;
+        }
+
+        const rumbleSrc = this.ctx.createBufferSource();
+        rumbleSrc.buffer = rumbleBuf;
+
+        const rumbleFilter = this.ctx.createBiquadFilter();
+        rumbleFilter.type = 'lowpass';
+        const startCutoff = 260 - distance * 130 + intensity * 140;
+        rumbleFilter.frequency.setValueAtTime(startCutoff, now);
+        rumbleFilter.frequency.exponentialRampToValueAtTime(58, now + thunderDuration);
+        rumbleFilter.Q.value = 1.2;
+
+        const rumbleGain = this.ctx.createGain();
+        const maxGain = (0.55 + intensity * 0.85) * (1 - distance * 0.42);
+        rumbleGain.gain.setValueAtTime(0.0001, now);
+        rumbleGain.gain.linearRampToValueAtTime(maxGain, now + 0.12 + distance * 0.35);
+        rumbleGain.gain.exponentialRampToValueAtTime(0.0001, now + thunderDuration);
+
+        const panner = this.ctx.createStereoPanner();
+        panner.pan.value = pan;
+
+        const wetSend = this.ctx.createGain();
+        wetSend.gain.value = 0.55 + distance * 0.35;
+
+        rumbleSrc.connect(rumbleFilter);
+        rumbleFilter.connect(rumbleGain);
+        rumbleGain.connect(panner);
+        panner.connect(this.dryBus);
+        panner.connect(wetSend);
+        wetSend.connect(this.reverbNode);
+
+        rumbleSrc.start(now);
+
+        // 2. 若為近雷 (distance < 0.45)，疊加高頻撕裂劈啪放電聲
+        if (distance < 0.45) {
+          const crackDur = 0.55;
+          const crackLen = Math.floor(this.ctx.sampleRate * crackDur);
+          const crackBuf = this.ctx.createBuffer(1, crackLen, this.ctx.sampleRate);
+          const crackData = crackBuf.getChannelData(0);
+          for (let i = 0; i < crackLen; i++) {
+            const env = Math.pow(1 - i / crackLen, 4.5);
+            crackData[i] = (Math.random() * 2 - 1) * env;
+          }
+
+          const crackSrc = this.ctx.createBufferSource();
+          crackSrc.buffer = crackBuf;
+
+          const crackBp = this.ctx.createBiquadFilter();
+          crackBp.type = 'bandpass';
+          crackBp.frequency.value = 1100;
+          crackBp.Q.value = 0.9;
+
+          const crackGain = this.ctx.createGain();
+          crackGain.gain.value = (0.45 - distance) * intensity * 0.75;
+
+          crackSrc.connect(crackBp);
+          crackBp.connect(crackGain);
+          crackGain.connect(panner);
+          crackSrc.start(now);
+        }
+      }
+
+      /**
+       * 更新單一參數
+       */
+      setParam(key, value) {
+        const maxVal = key === 'master' ? 3.0 : 1.0;
+        this.params[key] = Math.max(0, Math.min(maxVal, value));
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const ramp = 0.08;
+
+        switch (key) {
+          case 'master':
+            if (this.isPlaying) {
+              this.masterGain.gain.setTargetAtTime(Math.max(0.0001, this.params.master), now, ramp);
+            }
+            break;
+
+          case 'windowMuffle': {
+            // 0% 戶外開闊 (~14000Hz) -> 100% 室內關緊 (~340Hz)
+            const m = this.params.windowMuffle;
+            const cutoff = 14000 * Math.pow(340 / 14000, m);
+            this.windowFilter.frequency.setTargetAtTime(cutoff, now, ramp);
+            break;
+          }
+
+          case 'mist':
+            this.mistGain.gain.setTargetAtTime(this.params.mist * 0.42, now, ramp);
+            break;
+
+          case 'heavy':
+            this.heavyGain.gain.setTargetAtTime(this.params.heavy * 0.52, now, ramp);
+            break;
+
+          case 'wind':
+            this.windGain.gain.setTargetAtTime(this.params.wind * (0.28 + this.currentGust * 0.34), now, ramp);
+            this.foliageGain.gain.setTargetAtTime(this.params.wind * (0.04 + this.currentGust * 0.14), now, ramp);
+            break;
+
+          default:
+            break;
+        }
+      }
+
+      /**
+       * 一次性套用所有參數
+       */
+      applyAllParams() {
+        Object.keys(this.params).forEach((key) => {
+          this.setParam(key, this.params[key]);
+        });
+      }
+    }
+
+    // ============================================================================
+    // 2. UI 互動控制、情境預設與睡眠定時器
+    // ============================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      const synth = new RainSynthesizer();
+
+      // DOM 元素參照
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const iconPlay = document.getElementById('iconPlay');
+      const iconPause = document.getElementById('iconPause');
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+
+      const autoThunderToggle = document.getElementById('autoThunderToggle');
+      const thunderSwitchTrack = document.getElementById('thunderSwitchTrack');
+      const thunderSwitchThumb = document.getElementById('thunderSwitchThumb');
+
+      const timerHoursSelect = document.getElementById('timerHours');
+      const timerMinutesSelect = document.getElementById('timerMinutes');
+      const clearTimerBtn = document.getElementById('clearTimerBtn');
+      const timerCountdown = document.getElementById('timerCountdown');
+
+      const presetButtons = document.querySelectorAll('.preset-btn');
+
+      // 滑桿設定對應表
+      const sliderConfigs = [
+        { key: 'master', sliderId: 'sliderMaster', labelId: 'valMaster' },
+        { key: 'windowMuffle', sliderId: 'sliderWindowMuffle', labelId: 'valWindowMuffle' },
+        { key: 'mist', sliderId: 'sliderMist', labelId: 'valMist' },
+        { key: 'heavy', sliderId: 'sliderHeavy', labelId: 'valHeavy' },
+        { key: 'droplets', sliderId: 'sliderDroplets', labelId: 'valDroplets' },
+        { key: 'windowTaps', sliderId: 'sliderWindowTaps', labelId: 'valWindowTaps' },
+        { key: 'wind', sliderId: 'sliderWind', labelId: 'valWind' },
+        { key: 'thunder', sliderId: 'sliderThunder', labelId: 'valThunder' }
+      ];
+
+      // 5 種情境預設值
+      const presets = {
+        drizzle: {
+          windowMuffle: 15,
+          mist: 75,
+          heavy: 10,
+          droplets: 55,
+          windowTaps: 20,
+          wind: 25,
+          thunder: 0,
+          autoThunder: false
+        },
+        window: {
+          windowMuffle: 45,
+          mist: 55,
+          heavy: 40,
+          droplets: 65,
+          windowTaps: 50,
+          wind: 30,
+          thunder: 25,
+          autoThunder: true
+        },
+        forest: {
+          windowMuffle: 5,
+          mist: 65,
+          heavy: 80,
+          droplets: 75,
+          windowTaps: 15,
+          wind: 60,
+          thunder: 15,
+          autoThunder: false
+        },
+        thunderstorm: {
+          windowMuffle: 35,
+          mist: 70,
+          heavy: 90,
+          droplets: 45,
+          windowTaps: 75,
+          wind: 70,
+          thunder: 85,
+          autoThunder: true
+        },
+        eaves: {
+          windowMuffle: 25,
+          mist: 35,
+          heavy: 15,
+          droplets: 85,
+          windowTaps: 70,
+          wind: 15,
+          thunder: 0,
+          autoThunder: false
+        }
+      };
+
+      // 更新滑桿顯示標籤與引擎數值
+      function updateSliderUI(key, rawIntVal) {
+        const cfg = sliderConfigs.find((c) => c.key === key);
+        if (!cfg) return;
+
+        const slider = document.getElementById(cfg.sliderId);
+        const label = document.getElementById(cfg.labelId);
+        if (slider) slider.value = rawIntVal;
+
+        if (label) {
+          if (key === 'windowMuffle') {
+            let stateName = '半開窗';
+            if (rawIntVal <= 20) stateName = '戶外開闊';
+            else if (rawIntVal >= 75) stateName = '室內關緊';
+            label.textContent = `${stateName} · ${rawIntVal}%`;
+          } else {
+            label.textContent = `${rawIntVal}%`;
+          }
+        }
+
+        synth.setParam(key, rawIntVal / 100);
+      }
+
+      // 綁定所有滑桿輸入事件
+      sliderConfigs.forEach(({ key, sliderId }) => {
+        const el = document.getElementById(sliderId);
+        if (!el) return;
+
+        el.addEventListener('input', (e) => {
+          const val = parseInt(e.target.value, 10);
+          updateSliderUI(key, val);
+
+          // 手動調整混音時取消情境按鈕高亮
+          if (key !== 'master') {
+            presetButtons.forEach((btn) => {
+              btn.classList.remove('bg-sky-500/20', 'text-sky-200', 'border-sky-400/50');
+              btn.classList.add('bg-slate-800/80', 'text-slate-200', 'border-slate-700/70');
+            });
+          }
+        });
+      });
+
+      // 更新播放狀態 UI
+      function updatePlaybackUI(playing) {
+        if (playing) {
+          iconPlay.classList.add('hidden');
+          iconPause.classList.remove('hidden');
+          statusDot.classList.remove('bg-slate-500', 'bg-amber-400');
+          statusDot.classList.add('bg-emerald-400', 'animate-pulse-slow');
+          statusText.textContent = '即時運算中';
+          statusText.classList.remove('text-slate-400');
+          statusText.classList.add('text-emerald-300');
+        } else {
+          iconPause.classList.add('hidden');
+          iconPlay.classList.remove('hidden');
+          statusDot.classList.remove('bg-emerald-400', 'animate-pulse-slow');
+          statusDot.classList.add('bg-slate-500');
+          statusText.textContent = '已暫停';
+          statusText.classList.remove('text-emerald-300');
+          statusText.classList.add('text-slate-400');
+        }
+      }
+
+      // 播放 / 暫停切換
+      async function togglePlayPause() {
+        if (!synth.isPlaying) {
+          await synth.start();
+          updatePlaybackUI(true);
+        } else {
+          synth.pause();
+          updatePlaybackUI(false);
+        }
+      }
+
+      playPauseBtn.addEventListener('click', togglePlayPause);
+
+      // 空白鍵快捷控制播放/暫停
+      document.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && !['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(document.activeElement.tagName)) {
+          e.preventDefault();
+          togglePlayPause();
+        }
+      });
+
+      // 更新隨機打雷開關視覺狀態
+      function updateAutoThunderUI(enabled) {
+        autoThunderToggle.setAttribute('aria-checked', String(enabled));
+        if (enabled) {
+          autoThunderToggle.classList.remove('bg-slate-800/70', 'text-slate-400', 'border-slate-700/70');
+          autoThunderToggle.classList.add('bg-indigo-500/20', 'text-indigo-200', 'border-indigo-400/40');
+          thunderSwitchTrack.classList.remove('bg-slate-700');
+          thunderSwitchTrack.classList.add('bg-indigo-500');
+          thunderSwitchThumb.classList.remove('translate-x-1');
+          thunderSwitchThumb.classList.add('translate-x-4');
+        } else {
+          autoThunderToggle.classList.remove('bg-indigo-500/20', 'text-indigo-200', 'border-indigo-400/40');
+          autoThunderToggle.classList.add('bg-slate-800/70', 'text-slate-400', 'border-slate-700/70');
+          thunderSwitchTrack.classList.remove('bg-indigo-500');
+          thunderSwitchTrack.classList.add('bg-slate-700');
+          thunderSwitchThumb.classList.remove('translate-x-4');
+          thunderSwitchThumb.classList.add('translate-x-1');
+        }
+      }
+
+      autoThunderToggle.addEventListener('click', () => {
+        const nextState = !synth.autoThunder;
+        // 若開啟隨機打雷時雷鳴滑桿為 0，自動調至 30% 確保有聲音回饋
+        if (nextState && synth.params.thunder <= 0.01) {
+          updateSliderUI('thunder', 30);
+        }
+        synth.setAutoThunder(nextState);
+        updateAutoThunderUI(nextState);
+      });
+
+      // 情境預設平滑過渡動畫
+      let presetAnimId = null;
+      function applyPreset(presetName) {
+        const target = presets[presetName];
+        if (!target) return;
+
+        // 更新按鈕選中樣式
+        presetButtons.forEach((btn) => {
+          if (btn.dataset.preset === presetName) {
+            btn.classList.remove('bg-slate-800/80', 'text-slate-200', 'border-slate-700/70');
+            btn.classList.add('bg-sky-500/20', 'text-sky-200', 'border-sky-400/50');
+          } else {
+            btn.classList.remove('bg-sky-500/20', 'text-sky-200', 'border-sky-400/50');
+            btn.classList.add('bg-slate-800/80', 'text-slate-200', 'border-slate-700/70');
+          }
+        });
+
+        // 同步隨機打雷開關
+        synth.setAutoThunder(target.autoThunder);
+        updateAutoThunderUI(target.autoThunder);
+
+        const keys = ['windowMuffle', 'mist', 'heavy', 'droplets', 'windowTaps', 'wind', 'thunder'];
+        const startValues = {};
+        keys.forEach((k) => {
+          startValues[k] = Math.round(synth.params[k] * 100);
+        });
+
+        cancelAnimationFrame(presetAnimId);
+        const startTime = performance.now();
+        const duration = 900;
+
+        function step(now) {
+          const t = Math.min(1, (now - startTime) / duration);
+          const ease = 1 - Math.pow(1 - t, 3);
+
+          keys.forEach((k) => {
+            const interpolated = Math.round(startValues[k] + (target[k] - startValues[k]) * ease);
+            updateSliderUI(k, interpolated);
+          });
+
+          if (t < 1) {
+            presetAnimId = requestAnimationFrame(step);
+          }
+        }
+
+        presetAnimId = requestAnimationFrame(step);
+      }
+
+      presetButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyPreset(btn.dataset.preset);
+        });
+      });
+
+      // ========================================================================
+      // 睡眠定時器（小時 0~12 / 分鐘 0~59 下拉選單）
+      // ========================================================================
+      for (let h = 1; h <= 12; h++) {
+        const opt = document.createElement('option');
+        opt.value = String(h);
+        opt.textContent = `${h} 小時`;
+        timerHoursSelect.appendChild(opt);
+      }
+      for (let m = 1; m <= 59; m++) {
+        const opt = document.createElement('option');
+        opt.value = String(m);
+        opt.textContent = `${m} 分鐘`;
+        timerMinutesSelect.appendChild(opt);
+      }
+
+      let sleepInterval = null;
+      let remainingSeconds = 0;
+      let preFadeMaster = null;
+
+      function formatCountdown(sec) {
+        const hrs = Math.floor(sec / 3600);
+        const mins = Math.floor((sec % 3600) / 60);
+        const secs = sec % 60;
+        const pad = (n) => String(n).padStart(2, '0');
+        if (hrs > 0) {
+          return `${pad(hrs)}:${pad(mins)}:${pad(secs)} 後自動停止`;
+        }
+        return `${pad(mins)}:${pad(secs)} 後自動停止`;
+      }
+
+      function cancelSleepTimer(resetDropdowns = true) {
+        clearInterval(sleepInterval);
+        sleepInterval = null;
+        remainingSeconds = 0;
+        timerCountdown.classList.add('hidden');
+        clearTimerBtn.classList.add('hidden');
+
+        if (preFadeMaster !== null && synth.ctx) {
+          synth.setParam('master', preFadeMaster);
+          preFadeMaster = null;
+        }
+
+        if (resetDropdowns) {
+          timerHoursSelect.value = '0';
+          timerMinutesSelect.value = '0';
+        }
+      }
+
+      function handleTimerChange() {
+        const hrs = parseInt(timerHoursSelect.value, 10) || 0;
+        const mins = parseInt(timerMinutesSelect.value, 10) || 0;
+        const totalSec = hrs * 3600 + mins * 60;
+
+        clearInterval(sleepInterval);
+        sleepInterval = null;
+
+        if (preFadeMaster !== null && synth.ctx) {
+          synth.setParam('master', preFadeMaster);
+          preFadeMaster = null;
+        }
+
+        if (totalSec <= 0) {
+          cancelSleepTimer(false);
+          return;
+        }
+
+        remainingSeconds = totalSec;
+        timerCountdown.textContent = formatCountdown(remainingSeconds);
+        timerCountdown.classList.remove('hidden');
+        clearTimerBtn.classList.remove('hidden');
+
+        sleepInterval = setInterval(() => {
+          remainingSeconds -= 1;
+
+          if (remainingSeconds <= 0) {
+            clearInterval(sleepInterval);
+            sleepInterval = null;
+            if (synth.isPlaying) {
+              synth.pause();
+              updatePlaybackUI(false);
+            }
+            if (preFadeMaster !== null) {
+              synth.setParam('master', preFadeMaster);
+              preFadeMaster = null;
+            }
+            timerCountdown.classList.add('hidden');
+            clearTimerBtn.classList.add('hidden');
+            timerHoursSelect.value = '0';
+            timerMinutesSelect.value = '0';
+            return;
+          }
+
+          // 最後 60 秒平滑漸弱音量
+          if (remainingSeconds <= 60 && synth.isPlaying && synth.ctx) {
+            if (preFadeMaster === null) {
+              preFadeMaster = synth.params.master;
+            }
+            const ratio = Math.max(0.01, remainingSeconds / 60);
+            const fadedGain = Math.max(0.0001, preFadeMaster * ratio);
+            synth.masterGain.gain.setTargetAtTime(fadedGain, synth.ctx.currentTime, 0.3);
+          }
+
+          timerCountdown.textContent = formatCountdown(remainingSeconds);
+        }, 1000);
+      }
+
+      timerHoursSelect.addEventListener('change', handleTimerChange);
+      timerMinutesSelect.addEventListener('change', handleTimerChange);
+      clearTimerBtn.addEventListener('click', () => cancelSleepTimer(true));
+    });
+  </script>
+</body>
+</html>
