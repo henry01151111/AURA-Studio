@@ -14,6 +14,7 @@ const CORE_ASSETS = [
   '/notepad.html',
   '/gemini_web_chat.html',
   '/preview.html',
+  '/rainysound.html',
   '/favicon.ico',
   '/favicon.svg',
   '/favicon-96x96.png',

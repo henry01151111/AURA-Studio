@@ -1248,12 +1248,16 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 <div id="extHeaderIconPreview" class="hidden w-6 h-6 rounded-lg bg-rose-500/20 border border-rose-400/30 flex items-center justify-center text-rose-300 text-xs shrink-0">
                     <i class="fa-solid fa-file-lines"></i>
                 </div>
+                <div id="extHeaderIconAmbient" class="hidden w-6 h-6 rounded-lg bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-300 text-xs shrink-0">
+                    <i class="fa-solid fa-cloud-rain"></i>
+                </div>
                 <h3 id="extHeaderTitleStore" class="font-semibold text-white text-xs sm:text-sm truncate">擴充功能</h3>
                 <h3 id="extHeaderTitleClock" class="hidden font-semibold text-white text-xs sm:text-sm truncate">桌面時鐘套件</h3>
                 <h3 id="extHeaderTitleTodo" class="hidden font-semibold text-white text-xs sm:text-sm truncate">待辦事項</h3>
                 <h3 id="extHeaderTitleNotepad" class="hidden font-semibold text-white text-xs sm:text-sm truncate">記事本</h3>
                 <h3 id="extHeaderTitleGemini" class="hidden font-semibold text-white text-xs sm:text-sm truncate">Gemini 對話助手</h3>
                 <h3 id="extHeaderTitlePreview" class="hidden font-semibold text-white text-xs sm:text-sm truncate">預覽</h3>
+                <h3 id="extHeaderTitleAmbient" class="hidden font-semibold text-white text-xs sm:text-sm truncate">背景音效</h3>
             </div>
             <div class="flex items-center space-x-1.5">
                 <button id="expandWinClockBtn" class="hidden md:flex lg-icon-btn cursor-pointer" style="width:28px;height:28px;border-radius:10px;" title="全螢幕顯示面板">
@@ -1305,6 +1309,10 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             <!-- 擴充功能內容：預覽 (點開時才載入) -->
             <div id="extPreviewView" class="absolute inset-0 hidden">
                 <iframe id="previewIframe" class="w-full h-full border-0"></iframe>
+            </div>
+            <!-- 擴充功能內容：背景音效 (點開時才載入) -->
+            <div id="extAmbientView" class="absolute inset-0 hidden">
+                <iframe id="ambientIframe" class="w-full h-full border-0"></iframe>
             </div>
         </div>
     </div>
@@ -1786,8 +1794,10 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "記事本": "Notepad",
             "Markdown 筆記、即時預覽與程式碼高亮": "Markdown notes, live preview, and code highlighting",
             "Gemini 對話助手": "Gemini Chat Assistant",
+            "背景音效": "Ambient Sounds",
+            "雨聲等沉浸式環境音，幫助專注與放鬆": "Rain and other immersive ambient sounds to help you focus and relax",
             "預覽": "Preview",
-            "快速預覽 Markdown、Excel/CSV、Word 等檔案內容": "Quickly preview Markdown, Excel/CSV, Word and other files",
+            "在同一個頁面瀏覽和檢視檔案": "Browse and view files all on the same page",
             "連接 Google Gemini AI Studio 的對話介面，隨時提問與整理想法": "A chat interface connected to Google Gemini AI Studio, ready to help you ask questions and organize your thoughts anytime",
             "擴充功能": "Extensions",
             "開啟擴充功能 (Alt + C)": "Open Extensions (Alt + C)",
@@ -2101,8 +2111,10 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "記事本": "记事本",
             "Markdown 筆記、即時預覽與程式碼高亮": "Markdown 笔记、即时预览与程式码高亮",
             "Gemini 對話助手": "Gemini 对话助手",
+            "背景音效": "背景音效",
+            "雨聲等沉浸式環境音，幫助專注與放鬆": "雨声等沉浸式环境音，帮助专注与放松",
             "預覽": "预览",
-            "快速預覽 Markdown、Excel/CSV、Word 等檔案內容": "快速预览 Markdown、Excel/CSV、Word 等档案内容",
+            "在同一個頁面瀏覽和檢視檔案": "在同一个页面浏览和检视档案",
             "連接 Google Gemini AI Studio 的對話介面，隨時提問與整理想法": "连接 Google Gemini AI Studio 的对话介面，随时提问与整理想法",
             "擴充功能": "扩充功能",
             "開啟擴充功能 (Alt + C)": "开启扩充功能 (Alt + C)",
@@ -2416,8 +2428,10 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "記事本": "メモ帳",
             "Markdown 筆記、即時預覽與程式碼高亮": "Markdownノート、リアルタイムプレビュー、コードハイライト",
             "Gemini 對話助手": "Gemini チャットアシスタント",
+            "背景音效": "環境音",
+            "雨聲等沉浸式環境音，幫助專注與放鬆": "雨音などの没入感のある環境音で、集中とリラックスをサポート",
             "預覽": "プレビュー",
-            "快速預覽 Markdown、Excel/CSV、Word 等檔案內容": "Markdown、Excel/CSV、Wordなどのファイルをすばやくプレビュー",
+            "在同一個頁面瀏覽和檢視檔案": "同じページでファイルを閲覧・確認",
             "連接 Google Gemini AI Studio 的對話介面，隨時提問與整理想法": "Google Gemini AI Studio と接続したチャットインターフェース。いつでも質問したり考えを整理したりできます",
             "擴充功能": "拡張機能",
             "開啟擴充功能 (Alt + C)": "拡張機能を開く (Alt + C)",
@@ -2731,8 +2745,10 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "記事本": "메모장",
             "Markdown 筆記、即時預覽與程式碼高亮": "마크다운 메모, 실시간 미리보기와 코드 하이라이팅",
             "Gemini 對話助手": "Gemini 대화 도우미",
+            "背景音效": "배경음",
+            "雨聲等沉浸式環境音，幫助專注與放鬆": "빗소리 등 몰입감 있는 환경음으로 집중과 휴식을 도와줍니다",
             "預覽": "미리보기",
-            "快速預覽 Markdown、Excel/CSV、Word 等檔案內容": "Markdown, Excel/CSV, Word 등 파일을 빠르게 미리 봅니다",
+            "在同一個頁面瀏覽和檢視檔案": "같은 페이지에서 파일을 탐색하고 확인",
             "連接 Google Gemini AI Studio 的對話介面，隨時提問與整理想法": "Google Gemini AI Studio와 연결된 대화 인터페이스로, 언제든 질문하고 생각을 정리할 수 있습니다",
             "擴充功能": "확장 기능",
             "開啟擴充功能 (Alt + C)": "확장 기능 열기 (Alt + C)",
@@ -3046,8 +3062,10 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "記事本": "Bloc-notes",
             "Markdown 筆記、即時預覽與程式碼高亮": "Notes Markdown, aperçu en direct et coloration syntaxique du code",
             "Gemini 對話助手": "Assistant de chat Gemini",
+            "背景音效": "Sons d'ambiance",
+            "雨聲等沉浸式環境音，幫助專注與放鬆": "Son de pluie et autres sons d'ambiance immersifs pour vous aider à vous concentrer et vous détendre",
             "預覽": "Aperçu",
-            "快速預覽 Markdown、Excel/CSV、Word 等檔案內容": "Prévisualisez rapidement des fichiers Markdown, Excel/CSV, Word et autres",
+            "在同一個頁面瀏覽和檢視檔案": "Parcourez et consultez vos fichiers sur la même page",
             "連接 Google Gemini AI Studio 的對話介面，隨時提問與整理想法": "Une interface de chat connectée à Google Gemini AI Studio, pour poser des questions et organiser vos idées à tout moment",
             "擴充功能": "Extensions",
             "開啟擴充功能 (Alt + C)": "Ouvrir les extensions (Alt + C)",
@@ -3361,8 +3379,10 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "記事本": "Блокнот",
             "Markdown 筆記、即時預覽與程式碼高亮": "Заметки в Markdown, live-предпросмотр и подсветка кода",
             "Gemini 對話助手": "Чат-помощник Gemini",
+            "背景音效": "Фоновые звуки",
+            "雨聲等沉浸式環境音，幫助專注與放鬆": "Звук дождя и другие иммерсивные фоновые звуки для концентрации и расслабления",
             "預覽": "Просмотр",
-            "快速預覽 Markdown、Excel/CSV、Word 等檔案內容": "Быстрый предпросмотр файлов Markdown, Excel/CSV, Word и других",
+            "在同一個頁面瀏覽和檢視檔案": "Просматривайте и изучайте файлы на одной странице",
             "連接 Google Gemini AI Studio 的對話介面，隨時提問與整理想法": "Чат-интерфейс, подключённый к Google Gemini AI Studio, — задавайте вопросы и упорядочивайте мысли в любое время",
             "擴充功能": "Расширения",
             "開啟擴充功能 (Alt + C)": "Открыть расширения (Alt + C)",
@@ -3676,8 +3696,10 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "記事本": "Bloc de notas",
             "Markdown 筆記、即時預覽與程式碼高亮": "Notas en Markdown, vista previa en vivo y resaltado de código",
             "Gemini 對話助手": "Asistente de chat Gemini",
+            "背景音效": "Sonidos ambientales",
+            "雨聲等沉浸式環境音，幫助專注與放鬆": "Sonido de lluvia y otros sonidos ambientales inmersivos para ayudarte a concentrarte y relajarte",
             "預覽": "Vista previa",
-            "快速預覽 Markdown、Excel/CSV、Word 等檔案內容": "Previsualiza rápidamente archivos Markdown, Excel/CSV, Word y más",
+            "在同一個頁面瀏覽和檢視檔案": "Explora y visualiza archivos en la misma página",
             "連接 Google Gemini AI Studio 的對話介面，隨時提問與整理想法": "Una interfaz de chat conectada a Google Gemini AI Studio, lista para responder preguntas y ayudarte a organizar tus ideas en cualquier momento",
             "擴充功能": "Extensiones",
             "開啟擴充功能 (Alt + C)": "Abrir extensiones (Alt + C)",
@@ -3991,8 +4013,10 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "記事本": "नोटपैड",
             "Markdown 筆記、即時預覽與程式碼高亮": "Markdown नोट्स, लाइव पूर्वावलोकन और कोड हाइलाइटिंग",
             "Gemini 對話助手": "Gemini चैट सहायक",
+            "背景音效": "एम्बिएंट साउंड",
+            "雨聲等沉浸式環境音，幫助專注與放鬆": "बारिश जैसी इमर्सिव एम्बिएंट ध्वनियाँ, फ़ोकस और आराम में मदद के लिए",
             "預覽": "पूर्वावलोकन",
-            "快速預覽 Markdown、Excel/CSV、Word 等檔案內容": "Markdown, Excel/CSV, Word जैसी फ़ाइलों का तुरंत पूर्वावलोकन करें",
+            "在同一個頁面瀏覽和檢視檔案": "एक ही पेज पर फ़ाइलें ब्राउज़ करें और देखें",
             "連接 Google Gemini AI Studio 的對話介面，隨時提問與整理想法": "Google Gemini AI Studio से जुड़ा एक चैट इंटरफ़ेस, जब चाहें सवाल पूछें और विचार व्यवस्थित करें",
             "擴充功能": "एक्सटेंशन",
             "開啟擴充功能 (Alt + C)": "एक्सटेंशन खोलें (Alt + C)",
@@ -4306,8 +4330,10 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             "記事本": "Bloco de notas",
             "Markdown 筆記、即時預覽與程式碼高亮": "Notas em Markdown, pré-visualização ao vivo e destaque de código",
             "Gemini 對話助手": "Assistente de chat Gemini",
+            "背景音效": "Sons ambientes",
+            "雨聲等沉浸式環境音，幫助專注與放鬆": "Som de chuva e outros sons ambientes imersivos para ajudar a focar e relaxar",
             "預覽": "Pré-visualização",
-            "快速預覽 Markdown、Excel/CSV、Word 等檔案內容": "Visualize rapidamente arquivos Markdown, Excel/CSV, Word e outros",
+            "在同一個頁面瀏覽和檢視檔案": "Navegue e visualize arquivos na mesma página",
             "連接 Google Gemini AI Studio 的對話介面，隨時提問與整理想法": "Uma interface de chat conectada ao Google Gemini AI Studio, pronta para tirar dúvidas e organizar suas ideias a qualquer momento",
             "擴充功能": "Extensões",
             "開啟擴充功能 (Alt + C)": "Abrir extensões (Alt + C)",
@@ -6314,6 +6340,12 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
                 iframe.src = 'preview.html';
             }
         }
+        function loadAmbientIframe() {
+            const iframe = document.getElementById('ambientIframe');
+            if (iframe && !iframe.src) {
+                iframe.src = 'rainysound.html';
+            }
+        }
         function loadTodoIframe() {
             const iframe = document.getElementById('todoIframe');
             if (iframe && !iframe.src) {
@@ -6407,7 +6439,8 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             { id: 'todo', icon: 'fa-list-check', iconClass: 'bg-emerald-500/20 text-emerald-300', name: '待辦事項', desc: '分類、優先順序、子任務、統計圖表與拖曳排序', meta: '內建 · 免費', available: true },
             { id: 'notepad', icon: 'fa-note-sticky', iconClass: 'bg-amber-500/20 text-amber-300', name: '記事本', desc: 'Markdown 筆記、即時預覽與程式碼高亮', meta: '內建 · 免費', available: true },
             { id: 'gemini', icon: 'fa-sparkles', iconClass: 'bg-violet-500/20 text-violet-300', name: 'Gemini 對話助手', desc: '連接 Google Gemini AI Studio 的對話介面，隨時提問與整理想法', meta: '內建 · 免費', available: true },
-            { id: 'preview', icon: 'fa-file-lines', iconClass: 'bg-rose-500/20 text-rose-300', name: '預覽', desc: '快速預覽 Markdown、Excel/CSV、Word 等檔案內容', meta: '內建 · 免費', available: true }
+            { id: 'preview', icon: 'fa-file-lines', iconClass: 'bg-rose-500/20 text-rose-300', name: '預覽', desc: '在同一個頁面瀏覽和檢視檔案', meta: '內建 · 免費', available: true },
+            { id: 'ambient', icon: 'fa-cloud-rain', iconClass: 'bg-cyan-500/20 text-cyan-300', name: '背景音效', desc: '雨聲等沉浸式環境音，幫助專注與放鬆', meta: '內建 · 免費', available: true }
         ];
         const trExt = (zh) => (currentLang !== 'zh-TW' && LANG_MAPS[currentLang] && LANG_MAPS[currentLang][zh]) || zh;
         const extGrid = document.getElementById('extGrid');
@@ -6418,16 +6451,18 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
         const extNotepadView = document.getElementById('extNotepadView');
         const extGeminiView = document.getElementById('extGeminiView');
         const extPreviewView = document.getElementById('extPreviewView');
+        const extAmbientView = document.getElementById('extAmbientView');
         const extBackBtn = document.getElementById('extBackBtn');
 
-        function showExtView(view) { // 'store' | 'clock' | 'todo' | 'notepad' | 'gemini' | 'preview'
+        function showExtView(view) { // 'store' | 'clock' | 'todo' | 'notepad' | 'gemini' | 'preview' | 'ambient'
             extStoreView?.classList.toggle('hidden', view !== 'store');
             extClockView?.classList.toggle('hidden', view !== 'clock');
             extTodoView?.classList.toggle('hidden', view !== 'todo');
             extNotepadView?.classList.toggle('hidden', view !== 'notepad');
             extGeminiView?.classList.toggle('hidden', view !== 'gemini');
             extPreviewView?.classList.toggle('hidden', view !== 'preview');
-            ['Store', 'Clock', 'Todo', 'Notepad', 'Gemini', 'Preview'].forEach(name => {
+            extAmbientView?.classList.toggle('hidden', view !== 'ambient');
+            ['Store', 'Clock', 'Todo', 'Notepad', 'Gemini', 'Preview', 'Ambient'].forEach(name => {
                 const on = view === name.toLowerCase();
                 document.getElementById('extHeaderIcon' + name)?.classList.toggle('hidden', !on);
                 document.getElementById('extHeaderTitle' + name)?.classList.toggle('hidden', !on);
@@ -6440,6 +6475,7 @@ body.theme-is-light .lg-pill-btn:not(#pwaInstallBtn):hover {
             else if (id === 'notepad') { loadNotepadIframe(); showExtView('notepad'); }
             else if (id === 'gemini') { loadGeminiIframe(); showExtView('gemini'); }
             else if (id === 'preview') { loadPreviewIframe(); showExtView('preview'); }
+            else if (id === 'ambient') { loadAmbientIframe(); showExtView('ambient'); }
         }
         function renderExtensions() {
             if (!extGrid) return;
